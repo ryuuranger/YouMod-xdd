@@ -1,0 +1,87 @@
+name: Build playback add-ons
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '17 */2 * * *'
+  push:
+    paths:
+      - 'scripts/**'
+      - '.github/workflows/build.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: playback-build
+  cancel-in-progress: false
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    outputs:
+      key: ${{ steps.key.outputs.key }}
+      hit: ${{ steps.cache.outputs.cache-hit }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Resolve exact upstream revisions
+        run: |
+          set -euo pipefail
+          while read -r name repo; do
+            sha="$(git ls-remote "https://github.com/$repo.git" HEAD | cut -f1)"
+            [[ "$sha" =~ ^[a-f0-9]{40}$ ]]
+            printf '%s %s %s\n' "$name" "$repo" "$sha"
+          done < scripts/upstreams.txt > upstream.lock
+          cat upstream.lock
+      - name: Compute build key
+        id: key
+        run: echo "key=playback-v1-$(cat upstream.lock scripts/* .github/workflows/build.yml | sha256sum | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
+      - uses: actions/cache/restore@v4
+        id: cache
+        with:
+          path: .successful-build
+          key: ${{ steps.key.outputs.key }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: upstream-lock
+          path: upstream.lock
+          retention-days: 1
+
+  build:
+    needs: check
+    if: needs.check.outputs.hit != 'true' || github.event_name == 'workflow_dispatch'
+    runs-on: macos-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: upstream-lock
+      - name: Setup Theos
+        run: |
+          brew install make ldid
+          echo "$(brew --prefix make)/libexec/gnubin" >> "$GITHUB_PATH"
+          git clone --depth=1 --recurse-submodules https://github.com/theos/theos.git "$RUNNER_TEMP/theos"
+          echo "THEOS=$RUNNER_TEMP/theos" >> "$GITHUB_ENV"
+          mkdir -p "$RUNNER_TEMP/theos/sdks"
+          ln -s "$(xcrun --sdk iphoneos --show-sdk-path)" "$RUNNER_TEMP/theos/sdks/iPhoneOS$(xcrun --sdk iphoneos --show-sdk-version).sdk"
+      - name: Compile tweaks
+        run: bash scripts/build-tweaks.sh upstream.lock
+      - uses: actions/upload-artifact@v4
+        with:
+          name: YouMod-xdd-tweaks
+          path: dist/
+          if-no-files-found: error
+          retention-days: 14
+
+  record:
+    needs: [check, build]
+    if: needs.build.result == 'success'
+    runs-on: ubuntu-latest
+    steps:
+      - run: touch .successful-build
+      - uses: actions/cache/save@v4
+        if: needs.check.outputs.hit != 'true'
+        with:
+          path: .successful-build
+          key: ${{ needs.check.outputs.key }}

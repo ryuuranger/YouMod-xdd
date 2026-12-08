@@ -13,6 +13,10 @@ This repository maintains custom patches, build scripts and integration tooling.
 - [YTVideoOverlay](https://github.com/PoomSmart/YTVideoOverlay): dependency for the speed control.
 - Existing YouMod base is kept unchanged. Its upstream source revision is tracked and archived, but the base itself is not compiled by this workflow.
 
+## Download independent playback tweaks
+
+See [Releases](https://github.com/ryuuranger/YouMod-xdd/releases) for compiled tweak packages and accompanying source snapshots, patches and checksums once the release workflow succeeds. These are not installable IPAs. The full-app publication workflow remains separate and requires authorized redistribution.
+
 ## Automated build
 
 Open [Actions](https://github.com/ryuuranger/YouMod-xdd/actions/workflows/build.yml), select **Build playback add-ons**, then **Run workflow**. The workflow also checks upstream source revisions every two hours and compiles when revisions or build configuration change. GitHub schedules may be delayed. The cache is a best-effort build deduplication mechanism, not a permanent release record. Manual runs always rebuild.

@@ -5,7 +5,7 @@ Personal iOS playback customization, based on [Tonwalter888/YouMod](https://gith
 ## Features in this experimental build
 
 - [YouSpeed](https://github.com/PoomSmart/YouSpeed): extended rates including 2.5x, 3x, 3.5x and 4x, with a 4x ceiling.
-- [VolumeBoostYT](https://github.com/irum0320/VolumeBoostYT): independent video gain, modified to cap linear gain at 200%; right-edge swipe then vertical drag. Resets to 100% on launch to avoid unexpectedly loud playback.
+- [VolumeBoostYT](https://github.com/irum0320/VolumeBoostYT): independent video gain, modified to cap linear gain at 200%; right-edge swipe then vertical drag, plus a speaker button in the video overlay and a Video volume row in VolumeBoostYT settings. The new panel has a 0–200% slider, quick presets and remembers the last selected gain (first launch defaults to 100%). The new UI is experimental.
 - [YTVideoOverlay](https://github.com/PoomSmart/YTVideoOverlay): dependency for the speed control.
 - Existing YouMod base is kept unchanged. Its upstream source revision is tracked and archived, but the base itself is not compiled by this workflow.
 
@@ -28,6 +28,6 @@ Sign the resulting app with your existing AltStore setup. No proprietary IPA is 
 - Test 1x, 2.5x, 3x, 3.5x and 4x; some streams may reject higher playback rates.
 - Test independent audio gain starting at 100%, then increase in small steps; reduce immediately if it clips or distorts. A 200% multiplier is not a guarantee of safe listening volume.
 - Test during a video call. iOS may attenuate or interrupt media during calls; the tweak does not guarantee overriding audio routing or call session restrictions.
-- Verify app restart restores 100% gain. Speed persistence and a DSP limiter are not implemented by this patch.
+- Verify app restart restores the last selected gain; select 100% to reset. Check the speaker button and the settings row. A DSP limiter is not implemented by this patch.
 
 Patches deliberately fail if upstream source changes unexpectedly. Review upstream changes and adapt the patch rather than silently applying it to unknown code. Build/device compatibility is experimental. Upstream licenses apply; corresponding upstream source and patches accompany the builds.

@@ -1,5 +1,33 @@
 # YouMod-xdd
 
-Personal playback customization for iOS, using [YouMod](https://github.com/Tonwalter888/YouMod) and the update model of [MountainofPenguin](https://github.com/MountainofPenguin/Altstore-Repository).
+Personal iOS playback customization, based on [Tonwalter888/YouMod](https://github.com/Tonwalter888/YouMod) and the update model of [MountainofPenguin](https://github.com/MountainofPenguin/Altstore-Repository).
 
-Goals: independent video volume (recommended ceiling 200%), playback speed up to 4x, upstream update tracking. No proprietary IPA files or signing credentials are distributed here. Build and device compatibility are not yet verified.
+## Features in this experimental build
+
+- [YouSpeed](https://github.com/PoomSmart/YouSpeed): extended rates including 2.5x, 3x, 3.5x and 4x, with a 4x ceiling.
+- [VolumeBoostYT](https://github.com/irum0320/VolumeBoostYT): independent video gain, modified to cap linear gain at 200%; right-edge swipe then vertical drag. Resets to 100% on launch to avoid unexpectedly loud playback.
+- [YTVideoOverlay](https://github.com/PoomSmart/YTVideoOverlay): dependency for the speed control.
+- YouMod source package, built alongside the add-ons.
+
+## Automated build
+
+Open [Actions](https://github.com/ryuuranger/YouMod-xdd/actions/workflows/build.yml), select **Build playback add-ons**, then **Run workflow**. The workflow also checks upstream source revisions every two hours and compiles when revisions or build configuration change. GitHub schedules may be delayed. The cache is a best-effort build deduplication mechanism, not a permanent release record. Manual runs always rebuild.
+
+After a successful run, download **YouMod-xdd-tweaks** in Artifacts. It contains compiled .deb packages, upstream source archives, local patches and exact upstream revisions. This is not an installable IPA.
+
+## Local integration
+
+Use your own compatible and lawfully obtained iOS base. The MountainofPenguin build may already contain YouMod, VolumeBoostYT or YTVideoOverlay. Inspect the base and do not install a second copy of the same tweak; replace the existing version using a compatible local packaging tool or start with a clean compatible base. Use the original YouMod bundle if already present. YouSpeed requires YTVideoOverlay. Enable More Speed in YouSpeed settings. Avoid overlapping gesture/speed hooks.
+
+Sign the resulting app with your existing AltStore setup. No proprietary IPA is uploaded here and no automatic AltStore feed is generated yet. A fully automated IPA integration is not implemented.
+
+## Verification checklist
+
+- Compile all packages; confirm expected .deb files and review the patches.
+- Test installation on a device and check app launch and login.
+- Test 1x, 2.5x, 3x, 3.5x and 4x; some streams may reject higher playback rates.
+- Test independent audio gain starting at 100%, then increase in small steps; reduce immediately if it clips or distorts. A 200% multiplier is not a guarantee of safe listening volume.
+- Test during a video call. iOS may attenuate or interrupt media during calls; the tweak does not guarantee overriding audio routing or call session restrictions.
+- Verify app restart restores 100% gain. Speed persistence and a DSP limiter are not implemented by this patch.
+
+Patches deliberately fail if upstream source changes unexpectedly. Review upstream changes and adapt the patch rather than silently applying it to unknown code. Build/device compatibility is experimental. Upstream licenses apply; corresponding upstream source and patches accompany the builds.

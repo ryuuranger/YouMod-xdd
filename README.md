@@ -1,6 +1,10 @@
-# YouMod-xdd
+# YouMod-xdd — Playback Enhancements
 
-Personal iOS playback customization, based on [Tonwalter888/YouMod](https://github.com/Tonwalter888/YouMod) and the update model of [MountainofPenguin](https://github.com/MountainofPenguin/Altstore-Repository).
+An independently maintained iOS tweak customization project by ryuuranger, focused on adjustable video volume and extended playback speed. It builds on [Tonwalter888/YouMod](https://github.com/Tonwalter888/YouMod), the upstream tweak projects credited below, and the update model of [MountainofPenguin](https://github.com/MountainofPenguin/Altstore-Repository).
+
+## Project scope and attribution
+
+This repository maintains custom patches, build scripts and integration tooling. Original upstream components remain the work of their respective authors and are subject to their own licenses. YouMod-xdd is unofficial and is not affiliated with Google or YouTube. It does not claim ownership of the original YouTube application or distribute its proprietary IPA. Public distribution of a complete modified app requires permission to redistribute all included components.
 
 ## Features in this experimental build
 
@@ -19,7 +23,7 @@ After a successful run, download **YouMod-xdd-tweaks** in Artifacts. It contains
 
 Use your own compatible and lawfully obtained iOS base. The MountainofPenguin build may already contain YouMod, VolumeBoostYT or YTVideoOverlay. Inspect the base and do not install a second copy of the same tweak; replace the existing version using a compatible local packaging tool or start with a clean compatible base. Use the original YouMod bundle if already present. YouSpeed requires YTVideoOverlay. Enable More Speed in YouSpeed settings. Avoid overlapping gesture/speed hooks.
 
-Sign the resulting app with your existing AltStore setup. No proprietary IPA is uploaded here and no automatic AltStore feed is generated yet. A fully automated IPA integration is not implemented.
+Sign the resulting app with your existing AltStore setup. No proprietary IPA is uploaded here and no public AltStore feed is currently generated. A fully automated IPA integration is not implemented.
 
 ## Verification checklist
 

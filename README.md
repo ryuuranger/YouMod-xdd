@@ -7,7 +7,7 @@ Personal iOS playback customization, based on [Tonwalter888/YouMod](https://gith
 - [YouSpeed](https://github.com/PoomSmart/YouSpeed): extended rates including 2.5x, 3x, 3.5x and 4x, with a 4x ceiling.
 - [VolumeBoostYT](https://github.com/irum0320/VolumeBoostYT): independent video gain, modified to cap linear gain at 200%; right-edge swipe then vertical drag. Resets to 100% on launch to avoid unexpectedly loud playback.
 - [YTVideoOverlay](https://github.com/PoomSmart/YTVideoOverlay): dependency for the speed control.
-- YouMod source package, built alongside the add-ons.
+- Existing YouMod base is kept unchanged. Its upstream source revision is tracked and archived, but the base itself is not compiled by this workflow.
 
 ## Automated build
 

@@ -1,0 +1,79 @@
+name: Release playback tweaks
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/release-tweaks.yml'
+  workflow_dispatch:
+  workflow_run:
+    workflows: ["Build playback add-ons"]
+    types: [completed]
+
+permissions:
+  contents: write
+  actions: read
+
+concurrency:
+  group: release-playback-tweaks
+  cancel-in-progress: false
+
+jobs:
+  release:
+    if: github.event_name != 'workflow_run' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.head_branch == 'main' && github.event.workflow_run.head_repository.full_name == github.repository)
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      TRIGGER_RUN: ${{ github.event.workflow_run.id }}
+    steps:
+      - name: Find successful tweak build
+        id: build
+        shell: bash
+        run: |
+          set -euo pipefail
+          run=""
+          if [[ -n "$TRIGGER_RUN" ]]; then
+            run="$TRIGGER_RUN"
+          else
+            while read -r candidate; do
+              if gh api "repos/$GITHUB_REPOSITORY/actions/runs/$candidate/artifacts" --jq '.artifacts[] | select(.name == "YouMod-xdd-tweaks" and .expired == false) | .id' | grep -q .; then
+                run="$candidate"
+                break
+              fi
+            done < <(gh run list -R "$GITHUB_REPOSITORY" --workflow build.yml --branch main --status success --limit 50 --json databaseId --jq '.[].databaseId')
+          fi
+          if [[ -z "$run" ]]; then exit 0; fi
+          sha="$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$run" --jq 'select(.conclusion == "success" and .head_branch == "main" and .path == ".github/workflows/build.yml") | .head_sha')"
+          [[ "$sha" =~ ^[0-9a-f]{40}$ ]]
+          echo "run=$run" >> "$GITHUB_OUTPUT"
+          echo "sha=$sha" >> "$GITHUB_OUTPUT"
+      - name: Prepare release assets
+        if: steps.build.outputs.run != ''
+        env:
+          RUN_ID: ${{ steps.build.outputs.run }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          gh run download "$RUN_ID" -R "$GITHUB_REPOSITORY" -n YouMod-xdd-tweaks -D "$RUNNER_TEMP/tweaks" || exit 1
+          cd "$RUNNER_TEMP/tweaks"
+          mkdir -p "$RUNNER_TEMP/release/packages" "$RUNNER_TEMP/release/source"
+          cp packages/*.deb "$RUNNER_TEMP/release/packages/"
+          for name in YTVideoOverlay YouSpeed VolumeBoostYT; do
+            cp "source/$name.patch" "source/$name.tar.gz" "$RUNNER_TEMP/release/source/"
+          done
+          cp source/YouTubeHeader.tar.gz "$RUNNER_TEMP/release/source/"
+          cp upstream.lock "$RUNNER_TEMP/release/"
+          cd "$RUNNER_TEMP/release"
+          zip -r "$RUNNER_TEMP/YouMod-xdd-tweaks.zip" packages source upstream.lock
+          cd "$RUNNER_TEMP"
+          sha256sum YouMod-xdd-tweaks.zip > SHA256SUMS.txt
+      - name: Publish tweak release
+        if: steps.build.outputs.run != ''
+        env:
+          RUN_ID: ${{ steps.build.outputs.run }}
+          BUILD_SHA: ${{ steps.build.outputs.sha }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          tag="tweaks-$RUN_ID"
+          if gh release view "$tag" -R "$GITHUB_REPOSITORY" >/dev/null 2>&1; then exit 0; fi
+          gh release create "$tag" "$RUNNER_TEMP/YouMod-xdd-tweaks.zip" "$RUNNER_TEMP/SHA256SUMS.txt" -R "$GITHUB_REPOSITORY" --target "$BUILD_SHA" --title "Playback Enhancements ($RUN_ID)" --notes "Experimental iOS tweak packages for adjustable video volume and extended playback speed. Includes upstream MIT-licensed source snapshots, local patches, and upstream revision lock. No YouTube IPA is included. Integrate only with a compatible lawfully obtained app. See README for attribution and setup."

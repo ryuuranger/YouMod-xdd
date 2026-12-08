@@ -9,7 +9,7 @@ This repository maintains custom patches, build scripts and integration tooling.
 ## Features in this experimental build
 
 - [YouSpeed](https://github.com/PoomSmart/YouSpeed): extended rates including 2.5x, 3x, 3.5x and 4x, with a 4x ceiling.
-- [VolumeBoostYT](https://github.com/irum0320/VolumeBoostYT): independent video gain, modified to cap linear gain at 200%; right-edge swipe then vertical drag, plus a speaker button in the video overlay and a Video volume row in VolumeBoostYT settings. The new panel has a 0–200% slider, quick presets and remembers the last selected gain (first launch defaults to 100%). The new UI is experimental.
+- [VolumeBoostYT](https://github.com/irum0320/VolumeBoostYT): independent video gain, modified to cap linear gain at 500%; right-edge swipe then vertical drag, plus a speaker button in the video overlay and a Video volume row in VolumeBoostYT settings. The new panel has a 0–500% slider, quick presets (100%, 200%, 300%, 400%, 500%) and remembers the last selected gain (first launch defaults to 100%). The new UI is experimental.
 - [YTVideoOverlay](https://github.com/PoomSmart/YTVideoOverlay): dependency for the speed control.
 - Existing YouMod base is kept unchanged. Its upstream source revision is tracked and archived, but the base itself is not compiled by this workflow.
 
@@ -27,14 +27,14 @@ After a successful run, download **YouMod-xdd-tweaks** in Artifacts. It contains
 
 Use your own compatible and lawfully obtained iOS base. The MountainofPenguin build may already contain YouMod, VolumeBoostYT or YTVideoOverlay. Inspect the base and do not install a second copy of the same tweak; replace the existing version using a compatible local packaging tool or start with a clean compatible base. Use the original YouMod bundle if already present. YouSpeed requires YTVideoOverlay. Enable More Speed in YouSpeed settings. Avoid overlapping gesture/speed hooks.
 
-Sign the resulting app with your existing AltStore setup. No proprietary IPA is uploaded here and no public AltStore feed is currently generated. A fully automated IPA integration is not implemented.
+Sign the resulting app with your existing AltStore setup. No proprietary IPA is uploaded here and no public AltStore feed is currently generated. The separate cloud publication workflow is gated on authorized redistribution and has not yet been tested end-to-end.
 
 ## Verification checklist
 
 - Compile all packages; confirm expected .deb files and review the patches.
 - Test installation on a device and check app launch and login.
 - Test 1x, 2.5x, 3x, 3.5x and 4x; some streams may reject higher playback rates.
-- Test independent audio gain starting at 100%, then increase in small steps; reduce immediately if it clips or distorts. A 200% multiplier is not a guarantee of safe listening volume.
+- Test independent audio gain starting at 100%, then increase in small steps; reduce immediately if it clips or distorts. A 500% multiplier is not a guarantee of safe listening volume.
 - Test during a video call. iOS may attenuate or interrupt media during calls; the tweak does not guarantee overriding audio routing or call session restrictions.
 - Verify app restart restores the last selected gain; select 100% to reset. Check the speaker button and the settings row. A DSP limiter is not implemented by this patch.
 

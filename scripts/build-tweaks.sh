@@ -23,14 +23,14 @@ for name in YouTubeHeader PSHeader; do
   cp -R "$work/$name" "$THEOS/include/$name"
 done
 python3 scripts/patch.py "$work"
-for name in YouMod YTVideoOverlay YouSpeed VolumeBoostYT; do
+for name in YTVideoOverlay YouSpeed VolumeBoostYT; do
   git -C "$work/$name" diff > "$out/source/$name.patch"
   git -C "$work/$name" archive HEAD | gzip > "$out/source/$name.tar.gz"
   (cd "$work/$name" && make clean package DEBUG=0 FINALPACKAGE=1 THEOS_PACKAGE_SCHEME= ARCHS=arm64)
   find "$work/$name/packages" -maxdepth 1 -name '*.deb' -exec cp {} "$out/packages/" \;
   compgen -G "$work/$name/packages/*.deb" > /dev/null || exit 1
 done
-for name in YouTubeHeader PSHeader; do
+for name in YouMod YouTubeHeader PSHeader; do
   git -C "$work/$name" archive HEAD | gzip > "$out/source/$name.tar.gz"
 done
 cp "$lock" "$out/upstream.lock"

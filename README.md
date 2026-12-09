@@ -9,7 +9,7 @@ This repository maintains custom patches, build scripts and integration tooling.
 ## Features in this experimental build
 
 - [YouSpeed](https://github.com/PoomSmart/YouSpeed): extended rates including 2.5x, 3x, 3.5x and 4x, with a 4x ceiling.
-- [VolumeBoostYT](https://github.com/irum0320/VolumeBoostYT): independent video gain, modified to cap linear gain at 500%; right-edge swipe then vertical drag, plus a speaker button in the video overlay and a Video volume row in VolumeBoostYT settings. The new panel has a 0–500% slider, quick presets (100%, 200%, 300%, 400%, 500%) and remembers the last selected gain (first launch defaults to 100%). The new UI is experimental.
+- [VolumeBoostYT](https://github.com/irum0320/VolumeBoostYT): independent video gain, modified to cap linear gain at 500%; optional right-edge swipe then vertical drag (off by default, enabled independently in VolumeBoostYT settings), plus a speaker button in the video overlay and a Video volume row in VolumeBoostYT settings. The new panel has a 0–500% slider, quick presets (100%, 200%, 300%, 400%, 500%) and remembers the last selected gain (first launch defaults to 100%). The new UI is experimental.
 - [YTVideoOverlay](https://github.com/PoomSmart/YTVideoOverlay): dependency for the speed control.
 - Existing YouMod base is kept unchanged. Its upstream source revision is tracked and archived, but the base itself is not compiled by this workflow.
 
@@ -36,6 +36,6 @@ Sign the resulting app with your existing AltStore setup. No proprietary IPA is 
 - Test 1x, 2.5x, 3x, 3.5x and 4x; some streams may reject higher playback rates.
 - Test independent audio gain starting at 100%, then increase in small steps; reduce immediately if it clips or distorts. A 500% multiplier is not a guarantee of safe listening volume.
 - Test during a video call. iOS may attenuate or interrupt media during calls; the tweak does not guarantee overriding audio routing or call session restrictions.
-- Verify app restart restores the last selected gain; select 100% to reset. Check the speaker button and the settings row. A DSP limiter is not implemented by this patch.
+- Verify app restart restores the last selected gain; select 100% to reset. Check the speaker button and the settings row. Verify that swipe does not intercept touches by default, can be enabled separately, and disabling swipe does not reset gain. A DSP limiter is not implemented by this patch.
 
 Patches deliberately fail if upstream source changes unexpectedly. Review upstream changes and adapt the patch rather than silently applying it to unknown code. Build/device compatibility is experimental. Upstream licenses apply; corresponding upstream source and patches accompany the builds.

@@ -35,10 +35,19 @@ replace(root / "VolumeBoostYT/Tweak.x", [
     ("[sectionItems addObject:enableTweak];", "[sectionItems addObject:enableTweak];\n\n  SEL picker = @selector(itemWithTitle:accessibilityIdentifier:detailTextBlock:selectBlock:);\n  if ([YTSettingsSectionItemClass respondsToSelector:picker]) {\n    YTSettingsSectionItem *volumeItem = [YTSettingsSectionItemClass itemWithTitle:@\"Video volume\"\n        accessibilityIdentifier:@\"xdd.volume\"\n        detailTextBlock:^NSString *{ return [NSString stringWithFormat:@\"%.0f%%\", GetCustomVolumeMultiplier()*100.0f]; }\n        selectBlock:^BOOL(YTSettingsCell *cell, NSUInteger index) {\n            XDDShowVolumePanel(settingsViewController);\n            return YES;\n        }];\n    if (volumeItem) [sectionItems addObject:volumeItem];\n  }\n", 1),
     ("%init(YouTubeSettings);", "%init(YouTubeSettings);\n\n    NSString *overlayPath = [[[NSBundle mainBundle] bundlePath] stringByAppendingPathComponent:@\"Frameworks/YTVideoOverlay.dylib\"];\n    dlopen(overlayPath.UTF8String, RTLD_LAZY);\n    Class manager = NSClassFromString(@\"YTSettingsSectionItemManager\");\n    if ([manager respondsToSelector:@selector(registerTweak:metadata:)]) {\n        [manager registerTweak:XDDVolumeKey metadata:@{@\"accessibilityLabel\":@\"Video volume\", @\"selector\":@\"xddPressVolume:\", @\"toggle\":kVolumeBoostYTEnabledKey, @\"asText\":@NO}];\n        [[NSUserDefaults standardUserDefaults] registerDefaults:@{kVolumeBoostYTEnabledKey:@YES}];\n        %init(XDDVolumeOverlay);\n    }\n", 1),
 ])
+
+# V4: independent opt-in swipe control; no change to audio gain hooks.
+replace(root / "VolumeBoostYT/Tweak.x", [
+    ("static NSString *const kVolumeBoostYTEnabledKey = @\"VolumeBoostYTEnabled\";", "static NSString *const kVolumeBoostYTEnabledKey = @\"VolumeBoostYTEnabled\";\nstatic NSString *const kXDDSwipeEnabledKey = @\"XDDSwipeVolumeEnabled\";\nstatic BOOL IsXDDSwipeEnabled(void) {\n    return [[NSUserDefaults standardUserDefaults] boolForKey:kXDDSwipeEnabledKey];\n}", 1),
+    ("// Escape early if tweak is globally disabled in YouTube settings\n  if (!IsVolumeBoostYTEnabled()) {", "// Swipe is opt-in; leave normal window touches untouched by default.\n  if (!IsVolumeBoostYTEnabled() || !IsXDDSwipeEnabled()) {\n    if (isTrackingVolumeGesture) [[YTVolumeHUD sharedHUD] hide];\n    possibleVolumeGesture = NO;\n    isTrackingVolumeGesture = NO;", 1),
+    ("titleDescription:@\"Allow custom right-edge pan volume gesture\"", "titleDescription:@\"Enable independent video volume and speaker button\"", 1),
+    ("[sectionItems addObject:enableTweak];", "[sectionItems addObject:enableTweak];\n  YTSettingsSectionItem *swipeItem = [YTSettingsSectionItemClass\n      switchItemWithTitle:@\"Swipe to adjust volume\"\n      titleDescription:@\"Optional right-edge swipe. Off by default.\"\n      accessibilityIdentifier:@\"xdd.volume.swipe\"\n      switchOn:IsXDDSwipeEnabled()\n      switchBlock:^BOOL(YTSettingsCell *cell, BOOL enabled) {\n          [[NSUserDefaults standardUserDefaults] setBool:enabled forKey:kXDDSwipeEnabledKey];\n          return YES;\n      } settingItemId:1];\n  if (swipeItem) [sectionItems addObject:swipeItem];", 1),
+])
+
 # Supply strings for the overlay settings and package them with the tweak.
 import plistlib
 bundle = root / "VolumeBoostYT/layout/Library/Application Support/VolumeBoostYT.bundle"
 bundle.mkdir(parents=True, exist_ok=True)
 (bundle / "Info.plist").write_bytes(plistlib.dumps({"CFBundleIdentifier":"com.ryuuranger.xdd.volume","CFBundleName":"VolumeBoostYT","CFBundlePackageType":"BNDL","CFBundleVersion":"1","CFBundleDevelopmentRegion":"en"}))
 (bundle / "Localizable.strings").write_text('"POSITION" = "Volume button position";\n"ORDER" = "Volume button order";\n"ENABLED" = "Enabled";\n')
-print("Applied 4x speed, 500% gain, remembered volume, player speaker button and settings panel.")
+print("Applied 4x speed, 500% gain, remembered volume, player speaker button, settings panel, and opt-in swipe.")

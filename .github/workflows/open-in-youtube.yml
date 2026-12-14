@@ -1,0 +1,43 @@
+name: Prepare Open in YouTube extension
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/open-in-youtube.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  prepare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Retrieve published sideload extension (pinned)
+        run: |
+          set -euo pipefail
+          git init upstream
+          git -C upstream remote add origin https://github.com/CokePokes/YoutubeExtensions.git
+          git -C upstream fetch --depth=1 origin a68d70883d297fcc6669429dfd1439848e96e411
+          git -C upstream checkout --detach FETCH_HEAD
+          test "$(git -C upstream rev-parse HEAD)" = a68d70883d297fcc6669429dfd1439848e96e411
+          mkdir -p dist
+          cp -R upstream/OpenYoutubeSafariExtension.appex dist/
+          python3 - <<'PY'
+          import json, plistlib, pathlib
+          p=pathlib.Path("dist/OpenYoutubeSafariExtension.appex")
+          info=plistlib.loads((p/"Info.plist").read_bytes())
+          assert info["NSExtension"]["NSExtensionPointIdentifier"]=="com.apple.Safari.web-extension"
+          assert (p/info["CFBundleExecutable"]).is_file()
+          m=json.loads((p/"manifest.json").read_text())
+          assert m["manifest_version"] in (2,3)
+          assert (p/"content.js").is_file()
+          PY
+          printf '%s\n' 'CokePokes/YoutubeExtensions' 'a68d70883d297fcc6669429dfd1439848e96e411' 'https://github.com/CokePokes/YoutubeExtensions' > dist/UPSTREAM.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: open-in-youtube-extension
+          path: dist/
+          if-no-files-found: error
+          retention-days: 14

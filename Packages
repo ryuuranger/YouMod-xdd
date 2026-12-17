@@ -1,13 +1,13 @@
 Package: com.harry.hubclock
-Version: 1.2.0
+Version: 1.3.0
 Architecture: iphoneos-arm
 Maintainer: Harry Hub
 Depends: com.matchstic.xenhtml
-Filename: debs/HarryHubClock_1.2.0_iphoneos-arm.deb
-Size: 5950
-MD5sum: 51fc6698007cb7d519f4a047eaedafab
-SHA1: 15fdc1629232482c2a9fe076a0c4196ac9c35386
-SHA256: 846be8a967c9eefee4e5777478950a622cc52902c332bd0c3ef9ba2660d13603
+Filename: debs/HarryHubClock_1.3.0_iphoneos-arm.deb
+Size: 7008
+MD5sum: 4595c9205d0812db12e051dfc531c0b6
+SHA1: a8fb218234d2e277bec3c145782dd77e878ea790
+SHA256: f5444bea986d3b96387e4d274450f695f956d04f3467667ccfa80b71d0820036
 Section: Widgets
 Description: Lock screen clock with customizable text, Vietnamese dates, and Hai Phong weather.
 Name: Harry Hub Clock

@@ -1,0 +1,25 @@
+Origin: Harry Hub
+Label: Harry Hub
+Suite: stable
+Version: 1.0
+Codename: stable
+Date: Thu, 17 Dec 2026 10:47:47 GMT
+Architectures: iphoneos-arm
+Components: main
+Description: Harry's iPad widgets for Xen HTML
+MD5Sum:
+ 6853cfebca04d28c6dce38c4e14f6a78 462 Packages
+ 2acb1f195fc0536b43215c9068c3c344 378 Packages.bz2
+ bdeddf4eaf23532b2c18c4c81346c0c0 352 Packages.gz
+SHA1:
+ 80cfd99708be278439e8fd68d6160855763c25c0 462 Packages
+ 9a6b74f7a45f763f8b1c66f8f1cffeea5d7a6d58 378 Packages.bz2
+ f9c4382d682bd07faa3f123074664c326ba33f0b 352 Packages.gz
+SHA256:
+ 78a755b69dfeb7ed7b0d4578012708cf13e3c964ec6b417e22dfa9276edee2a9 462 Packages
+ 383903cb95da40122e26ad3128b8793408b153c0a3cb3b0503b60c8a09eeb18d 378 Packages.bz2
+ 39ece5a99a1788583a8710bb02b8a836d127504b4d3f645488b9e6ddfc8a9a04 352 Packages.gz
+SHA512:
+ b77e4074c7a5bcec67c7ba222c46080976516cb18cb276a1569261e9a97712d5f8969421334c6d08a7d914812c9dfa65f105459717546a2a75007c5f075e7256 462 Packages
+ 5f5b47dd648d090adf9e78505d2c4aab8a94498a03d9df6c4a5c8f7bdc3b479aade8a8a695494c081b79a644322b4789ee82789f710edb99c91dba23ead04367 378 Packages.bz2
+ d6768a275708792f24cf7fb1cb337583b7a55f31b7fb54dfac3b21a4510668f0c907f157b2ebc4d4ec9a3067533def99acab1193160a3d8c482395f62fa7fb94 352 Packages.gz

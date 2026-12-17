@@ -1,0 +1,14 @@
+Package: com.harry.hubclock
+Version: 1.0.0
+Architecture: iphoneos-arm
+Maintainer: Harry Hub
+Depends: com.matchstic.xenhtml
+Filename: debs/HarryHubClock_1.0.deb
+Size: 2442
+MD5sum: 14752c53746230dd272de42152ec2233
+SHA1: 5f37c2ce6c32bc7c01af79ca27bddbebf6a8391b
+SHA256: c59044cdca10a6156803096c936b56429262bec066cdc6329bb091a5e0c149a0
+Section: Widgets
+Description: Lightweight landscape clock widget for Xen HTML. Optional Hai Phong weather.
+Name: Harry Hub Clock
+

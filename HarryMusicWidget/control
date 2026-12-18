@@ -1,0 +1,8 @@
+Package: com.ryuuranger.harrymusicwidget
+Name: Harry Music Widget
+Version: 1.0.0
+Architecture: iphoneos-arm
+Maintainer: Harry
+Section: Widgets
+Depends: com.matchstic.xenhtml, com.junesiphone.xeninfo
+Description: Landscape glass-style music widget for Xen HTML. No native hooks.

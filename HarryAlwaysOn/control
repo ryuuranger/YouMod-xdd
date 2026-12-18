@@ -1,0 +1,9 @@
+Package: com.ryuuranger.harryalwayson
+Name: HarryAlwaysOn
+Version: 0.1.0
+Architecture: iphoneos-arm
+Description: Experimental always-on lock screen for iOS 9; no display changes.
+Maintainer: Harry
+Author: Harry
+Section: Tweaks
+Depends: mobilesubstrate, firmware (>= 9.0), firmware (<< 10.0)

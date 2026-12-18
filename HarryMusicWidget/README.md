@@ -1,2 +1,2 @@
-# Harry Music Widget 1.1.1 Legacy
-Targets iOS 9 / XenInfo 0.9 (device validation pending). No intervals, timeouts, artwork retries or native hooks. Callback-only updates, local artwork path without query string, CSS overflow animation. Timeline only reflects supplied metadata. Artwork refresh and command support remain dependent on installed XenInfo version. If unstable, remove widget and restore 1.0.3.
+# 1.1.2 Safe Config
+Based on device-tested 1.0.3. All optional features disabled by default. Open Xen HTML widget gear to edit config.js, or edit config.js in Filza if editor unavailable. Enable one option at a time; disable if unstable. No timers or native hooks. Artwork and controls not verified on XenInfo 0.9. AutoHide can hide editor when it receives empty title. Keep off until positioned. Progress only when actual values supplied.

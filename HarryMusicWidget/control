@@ -1,8 +1,8 @@
 Package: com.ryuuranger.harrymusicwidget
-Name: Harry Music Widget (Legacy)
-Version: 1.1.1
+Name: Harry Music Widget (Safe Config)
+Version: 1.1.2
 Architecture: iphoneos-arm
 Maintainer: Harry
 Section: Widgets
 Depends: com.matchstic.xenhtml
-Description: Landscape music widget for Xen HTML with scrolling metadata and playback controls. Requires separately installed XenInfo for live data.
+Description: Safe defaults with individually optional legacy music features.

@@ -19,9 +19,11 @@ for parent in sorted(set(p.parent for p in entries)):
     dest.mkdir(parents=True,exist_ok=True)
     for p in entries:
         if p.parent==parent: shutil.copyfile('Widget.html',dest/p.name)
+    # Use documented legacy config.js editor instead of inherited settings.
+    shutil.copyfile('config.js',dest/'config.js')
     # Preserve expected metadata shape, but never reuse clock preferences or scripts.
     for p in parent.iterdir():
-        if p.is_file() and p.suffix.lower() in ('.plist','.json'):
+        if p.is_file() and p.suffix.lower() in ('.plist','.json') and p.name.lower() not in ('options.plist','config.json'):
             import plistlib,json
             try:
                 if p.suffix.lower()=='.plist':
@@ -29,6 +31,7 @@ for parent in sorted(set(p.parent for p in entries)):
                     if isinstance(obj,dict):
                         for k in list(obj):
                             if k.lower() in ('name','displayname','title'):obj[k]='Harry Music Widget Test'
+                        if p.name.lower()=='widgetinfo.plist' and isinstance(obj,dict): obj['useOptionsPlist']=False
                         plistlib.dump(obj,(dest/p.name).open('wb'))
                 else:
                     obj=json.loads(p.read_text())
@@ -42,5 +45,5 @@ for parent in sorted(set(p.parent for p in entries)):
             except Exception as e: print('metadata skipped',p,e)
 PY
 cp control stage/DEBIAN/
-dpkg-deb --root-owner-group -Zgzip --build stage out/HarryMusicWidget_1.1.1_iphoneos-arm.deb
+dpkg-deb --root-owner-group -Zgzip --build stage out/HarryMusicWidget_1.1.2_iphoneos-arm.deb
 dpkg-deb -c out/*.deb

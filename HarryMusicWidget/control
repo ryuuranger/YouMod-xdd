@@ -1,8 +1,8 @@
 Package: com.ryuuranger.harrymusicwidget
-Name: Harry Music Widget (Compatibility Test)
-Version: 1.0.3
+Name: Harry Music Widget
+Version: 1.1.0
 Architecture: iphoneos-arm
 Maintainer: Harry
 Section: Widgets
 Depends: com.matchstic.xenhtml
-Description: Xen HTML music metadata test with improved contrast; no native hooks.
+Description: Landscape music widget for Xen HTML with scrolling metadata and playback controls. Requires separately installed XenInfo for live data.

@@ -1,16 +1,39 @@
 <!DOCTYPE html>
 <html><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><style>
-body { margin:0; background:transparent; color:white; font-family:Helvetica,Arial,sans-serif; text-shadow:0 1px 2px rgba(0,0,0,.85),0 2px 6px rgba(0,0,0,.6); }
-#panel { position:absolute; bottom:42px; left:50%; margin-left:-260px; width:520px; height:154px; border-radius:24px; background:rgba(25,35,48,.27); box-shadow:0 4px 14px rgba(0,0,0,.15); border:1px solid rgba(255,255,255,.3); }
-#cover { position:absolute; left:20px; top:20px; width:112px; height:112px; background:rgba(255,255,255,.12); border-radius:13px; text-align:center; line-height:112px; font-size:42px; }
-#info { position:absolute; left:152px; top:24px; right:20px; } h2 { font-size:22px; font-weight:700; margin:0 0 6px; overflow:hidden; white-space:nowrap; text-overflow:ellipsis; } p { margin:0; font-size:15px; opacity:.95; overflow:hidden; white-space:nowrap; text-overflow:ellipsis; } #buttons { font-size:25px; margin-top:20px; text-align:center; letter-spacing:0; }
-</style></head><body><div id="panel"><div id="cover">&#9835;</div><div id="info"><h2 id="song">Harry Music Widget</h2><p id="performer">Music information test</p><div id="buttons"><svg width="28" height="28" viewBox="0 0 24 24" style="margin:0 19px;vertical-align:middle"><path fill="white" d="M4 4h3v16H4z M20 4L7 12l13 8z"/></svg><svg width="30" height="30" viewBox="0 0 24 24" style="margin:0 19px;vertical-align:middle"><path fill="white" d="M7 3l15 9-15 9z"/></svg><svg width="28" height="28" viewBox="0 0 24 24" style="margin:0 19px;vertical-align:middle"><path fill="white" d="M17 4h3v16h-3z M4 4l13 8-13 8z"/></svg></div></div></div><script>
-function mainUpdate(type) {
-  if (type && type !== 'music') return;
-  var t = typeof title === 'undefined' ? '' : String(title || '');
-  var a = typeof artist === 'undefined' ? '' : String(artist || '');
-  if(t === '(null)' || t === 'null') t='';
-  document.getElementById('song').textContent=t || 'Harry Music Widget';
-  document.getElementById('performer').textContent=t ? a : 'No music information';
-}
+*{box-sizing:border-box}body{margin:0;background:transparent;color:white;font-family:Helvetica,Arial,sans-serif;text-shadow:0 1px 2px rgba(0,0,0,.85),0 2px 6px rgba(0,0,0,.6)}
+#panel{display:none;position:absolute;bottom:42px;left:50%;width:560px;max-width:92%;height:164px;-webkit-transform:translateX(-50%);transform:translateX(-50%);border-radius:24px;background:rgba(25,35,48,.32);border:1px solid rgba(255,255,255,.3);box-shadow:0 4px 14px rgba(0,0,0,.15)}
+#cover{position:absolute;left:18px;top:18px;width:126px;height:126px;background:rgba(255,255,255,.12);border-radius:13px;overflow:hidden;text-align:center;line-height:126px;font-size:42px;box-shadow:0 3px 9px rgba(0,0,0,.22)}
+#art{display:none;position:absolute;left:0;top:0;width:100%;height:100%;border-radius:13px}
+#info{position:absolute;left:164px;right:20px;top:17px}
+.line{overflow:hidden;white-space:nowrap;position:relative;padding-bottom:2px}.inner{display:inline-block;white-space:nowrap}.song{font-size:22px;font-weight:700;line-height:27px}.artist{font-size:16px;line-height:21px;opacity:.95}
+#timeline{display:none;margin-top:8px}.track{height:4px;background:rgba(255,255,255,.32);border-radius:3px;position:relative}.fill{width:0;height:100%;background:white;border-radius:3px;position:relative}.fill:after{content:'';position:absolute;right:-3px;top:-2px;width:8px;height:8px;background:white;border-radius:50%}
+.times{font-size:11px;line-height:17px}.right{float:right}
+#controls{text-align:center;margin-top:9px;white-space:nowrap}button{width:62px;height:46px;padding:5px;margin:0 7px;background:transparent;border:0;color:white;vertical-align:middle;-webkit-appearance:none;-webkit-tap-highlight-color:transparent}button:active{opacity:.55}svg{vertical-align:middle;fill:white}#play{width:72px}
+#panel.no-time #controls{margin-top:20px}
+@media (orientation:portrait){#panel{visibility:hidden}}
+</style></head><body><div id="panel" class="no-time"><div id="cover"><span>&#9835;</span><img id="art" alt=""></div><div id="info">
+<div class="line song" id="songLine"><span class="inner" id="song"></span></div>
+<div class="line artist" id="artistLine"><span class="inner" id="performer"></span></div>
+<div id="timeline"><div class="track"><div class="fill" id="fill"></div></div><div class="times"><span id="elapsed"></span><span class="right" id="remaining"></span></div></div>
+<div id="controls"><button id="prev" aria-label="Previous"><svg width="29" height="29" viewBox="0 0 24 24"><path d="M4 4h3v16H4z M20 4L7 12l13 8z"/></svg></button><button id="play" aria-label="Play or pause"><svg width="35" height="35" viewBox="0 0 24 24"><path id="playPath" d="M7 3l15 9-15 9z"/></svg></button><button id="next" aria-label="Next"><svg width="29" height="29" viewBox="0 0 24 24"><path d="M17 4h3v16h-3z M4 4l13 8-13 8z"/></svg></button></div>
+</div></div>
+<script>
+var panel=document.getElementById('panel'), art=document.getElementById('art'), lastKey=null, playing=false, total=0, position=0, stamp=0, timer=null, artworkRetry=null;
+var preview=location.search.indexOf('preview=1')!==-1;
+function el(id){return document.getElementById(id);}
+function clean(v){if(v===undefined||v===null)return '';v=String(v);return /^(\(null\)|null|undefined)$/i.test(v)?'':v;}
+function seconds(v){v=clean(v);if(!v)return null;var p=v.split(':'),n=0,i;if(p.length>3)return null;for(i=0;i<p.length;i++){if(!/^\d+(\.\d+)?$/.test(p[i]))return null;n=n*60+Number(p[i]);}return isFinite(n)&&n>=0?n:null;}
+function fmt(n){n=Math.floor(Math.max(0,n));return Math.floor(n/60)+':'+('0'+n%60).slice(-2);}
+function setLine(id,value){var node=el(id);if(node.getAttribute('data-value')===value)return;node.setAttribute('data-value',value);node.textContent=value;node.style.webkitTransform='translateX(0px)';node._start=Date.now();}
+function scrollLine(id,wrapper){var n=el(id),w=el(wrapper),distance=n.offsetWidth-w.clientWidth;if(distance<=1){n.style.webkitTransform='translateX(0px)';return;}var travel=distance/25,cycle=2+travel+2+travel;var phase=((Date.now()-(n._start||Date.now()))/1000)%cycle;var x=phase<2?0:phase<2+travel?(phase-2)*25:phase<4+travel?distance:Math.max(0,distance-(phase-4-travel)*25);n.style.webkitTransform='translateX('+(-Math.min(distance,x))+'px)';}
+function draw(){if(panel.style.display==='none'||document.hidden)return;scrollLine('song','songLine');scrollLine('performer','artistLine');if(total>0){var p=Math.min(total,position+(playing?(Date.now()-stamp)/1000:0));el('fill').style.width=(100*p/total)+'%';el('elapsed').textContent=fmt(p);el('remaining').textContent='−'+fmt(total-p);}}
+function refreshTimer(){if(timer===null)timer=setInterval(draw,80);}
+function stopTimer(){if(timer!==null){clearInterval(timer);timer=null;}}
+art.onload=function(){art.style.display='block';};art.onerror=function(){art.style.display='none';};
+function updateArtwork(key){if(artworkRetry!==null){clearTimeout(artworkRetry);artworkRetry=null;}art.style.display='none';art.src='file:///var/mobile/Documents/Artwork.jpg?track='+Date.now();artworkRetry=setTimeout(function(){artworkRetry=null;if(lastKey===key&&art.style.display==='none')art.src='file:///var/mobile/Documents/Artwork.jpg?track='+Date.now();},1200);}
+function updateMusic(t,a,b,p,d,e){t=clean(t);a=clean(a);b=clean(b);if(!t){panel.style.display='none';stopTimer();lastKey=null;if(artworkRetry!==null){clearTimeout(artworkRetry);artworkRetry=null;}art.style.display='none';art.removeAttribute('src');return;}panel.style.display='block';setLine('song',t);setLine('performer',a||b);var key=t+'|'+a+'|'+b;if(lastKey!==key){lastKey=key;if(!preview)updateArtwork(key);}var nextPlaying=p===true||p===1||p==='1'||p==='true';var dd=seconds(d),ee=seconds(e);total=dd!==null&&ee!==null&&dd>0&&ee<=dd?dd:0;position=total?ee:0;stamp=Date.now();playing=nextPlaying;el('playPath').setAttribute('d',playing?'M5 4h5v16H5z M14 4h5v16h-5z':'M7 3l15 9-15 9z');panel.className=total?'':'no-time';el('timeline').style.display=total?'block':'none';refreshTimer();draw();}
+function mainUpdate(type){if(type&&type!=='music')return;updateMusic(typeof title==='undefined'?'':title,typeof artist==='undefined'?'':artist,typeof album==='undefined'?'':album,typeof isplaying==='undefined'?false:isplaying,typeof currentDuration==='undefined'?(typeof durationSeconds==='undefined'?null:durationSeconds):currentDuration,typeof currentElapsedTime==='undefined'?(typeof elapsedSeconds==='undefined'?null:elapsedSeconds):currentElapsedTime);}
+function command(c){if(!preview&&lastKey!==null)window.location='xeninfo:'+c;}
+el('prev').onclick=function(){command('prevtrack');};el('play').onclick=function(){command('playpause');};el('next').onclick=function(){command('nexttrack');};
+if(preview)updateMusic('Một bài hát không vui mấy — phiên bản acoustic rất dài','T.R.I và một nghệ sĩ có tên rất dài','Demo',true,'4:00','1:24');
 </script></body></html>

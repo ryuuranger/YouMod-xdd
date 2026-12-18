@@ -14,14 +14,17 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - run: |
+          python3 -c "from pathlib import Path; import re; Path('/tmp/player.js').write_text(re.search(r'<script>(.*?)</script>',Path('HarryMusicWidget/Widget.html').read_text(),re.S).group(1))"
+          node --check /tmp/player.js
       - run: bash HarryMusicWidget/build.sh
       - run: |
           git fetch origin zebra
           git worktree add --detach "$RUNNER_TEMP/zebra" FETCH_HEAD
-          python3 HarryMusicWidget/publish.py "$RUNNER_TEMP/zebra" HarryMusicWidget/out/HarryMusicWidget_1.0.3_iphoneos-arm.deb
+          python3 HarryMusicWidget/publish.py "$RUNNER_TEMP/zebra" HarryMusicWidget/out/HarryMusicWidget_1.1.0_iphoneos-arm.deb
           cd "$RUNNER_TEMP/zebra"
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add Packages Packages.gz Packages.bz2 Release debs/HarryMusicWidget_1.0.3_iphoneos-arm.deb
-          git commit -m "Publish Harry Music Widget 1.0.3"
+          git add Packages Packages.gz Packages.bz2 Release debs/HarryMusicWidget_1.1.0_iphoneos-arm.deb
+          git commit -m "Publish Harry Music Widget 1.1.0"
           git push origin HEAD:refs/heads/zebra

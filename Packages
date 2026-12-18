@@ -43,16 +43,16 @@ SHA1: 93e51f0454495cd723f8d9abbe10525047035332
 SHA256: 01b0f3c990127032d9bbfebbdadae7c4129a7a08bc546cb7fd34fe9009e7f3a1
 
 Package: com.ryuuranger.harrymusicwidget
-Name: Harry Music Widget (Legacy)
-Version: 1.1.1
+Name: Harry Music Widget (Safe Config)
+Version: 1.1.2
 Architecture: iphoneos-arm
 Maintainer: Harry
 Section: Widgets
 Depends: com.matchstic.xenhtml
-Description: Landscape music widget for Xen HTML with scrolling metadata and playback controls. Requires separately installed XenInfo for live data.
-Filename: debs/HarryMusicWidget_1.1.1_iphoneos-arm.deb
-Size: 3346
-MD5sum: 18aaa84a1641fdcfb4d9bdae2813d522
-SHA1: ed4960c269d79fc1320a685119ea63aeece9bd10
-SHA256: 010d8467265e6657bd9a8af85545e3a88fbe4d698b5fb2e528f8496ea1eca3ef
+Description: Safe defaults with individually optional legacy music features.
+Filename: debs/HarryMusicWidget_1.1.2_iphoneos-arm.deb
+Size: 2956
+MD5sum: ee6bbfed1e89e4640ff2db029ea4fb79
+SHA1: da175f434b94b09d876317cd88a2581d50ede36e
+SHA256: c5388016222655ac43bb2df661ba9763a51e8b14f48fac89f7308b35b22d7ef0
 

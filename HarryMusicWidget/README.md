@@ -1,2 +1,4 @@
 # Harry Music Widget
 Pure HTML/CSS/ES5 widget for landscape iPad lockscreen, Xen HTML foreground. Enable Music in XenInfo, disable Legacy mode, prioritize widget touches. Uses documented mainUpdate('music'), title, artist, album, isplaying, Artwork.jpg and xeninfo:playpause/nexttrack/prevtrack. Legacy XenInfo does not document elapsed/duration/seek/volume; timeline is hidden unless durationSeconds and elapsedSeconds are available. No fake playback times. No native hooks, no automatic disabling of stock player, no full-screen dimming. Uninstall HarryMusicFix before use. Use separate existing native-player hiding tweak only if verified compatible. Browser preview: Widget.html?preview=1. Not tested on device.
+
+1.0.1: legacy foreground entry and metadata, deferred initialization, plain local artwork path. Settings crash cause not verified.

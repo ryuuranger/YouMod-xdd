@@ -44,15 +44,15 @@ SHA256: 01b0f3c990127032d9bbfebbdadae7c4129a7a08bc546cb7fd34fe9009e7f3a1
 
 Package: com.ryuuranger.harrymusicwidget
 Name: Harry Music Widget (Safe Config)
-Version: 1.1.2
+Version: 1.1.3
 Architecture: iphoneos-arm
 Maintainer: Harry
 Section: Widgets
 Depends: com.matchstic.xenhtml
 Description: Safe defaults with individually optional legacy music features.
-Filename: debs/HarryMusicWidget_1.1.2_iphoneos-arm.deb
-Size: 2956
-MD5sum: ee6bbfed1e89e4640ff2db029ea4fb79
-SHA1: da175f434b94b09d876317cd88a2581d50ede36e
-SHA256: c5388016222655ac43bb2df661ba9763a51e8b14f48fac89f7308b35b22d7ef0
+Filename: debs/HarryMusicWidget_1.1.3_iphoneos-arm.deb
+Size: 3184
+MD5sum: d13613b479f93189134f4d1535f61a45
+SHA1: b8782e84fa231d613b6b70773d8d52d600a7d649
+SHA256: 089e361f02abc7ce5db37aba309b0ee10960f34dd762d63333aa7a0a2d4c7bb2
 

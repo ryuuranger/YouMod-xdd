@@ -2,6 +2,7 @@
 #import <objc/runtime.h>
 #import <objc/message.h>
 #import <math.h>
+#import <dlfcn.h>
 
 static id get(id o, NSString *name) {
     SEL s=NSSelectorFromString(name);
@@ -28,6 +29,34 @@ static void restore(NSMutableSet *keep) {
         if(![keep containsObject:v]) { v.hidden=[[hiddenViews objectForKey:v] boolValue]; [hiddenViews removeObjectForKey:v]; }
     }
 }
+static UIImageView *thumbnail;
+static UIImage *currentArtwork;
+static BOOL requestPending;
+static CFTimeInterval lastRequest;
+typedef void (*NowPlayingInfoFn)(dispatch_queue_t, void (^)(CFDictionaryRef));
+static NowPlayingInfoFn nowPlayingInfo;
+static void refreshArtwork(void) {
+    if(!nowPlayingInfo || requestPending || CFAbsoluteTimeGetCurrent()-lastRequest<2.0)return;
+    lastRequest=CFAbsoluteTimeGetCurrent(); requestPending=YES;
+    nowPlayingInfo(dispatch_get_main_queue(), ^(CFDictionaryRef info) {
+        requestPending=NO;
+        NSDictionary *d=(__bridge NSDictionary *)info;
+        id data=d[@"kMRMediaRemoteNowPlayingInfoArtworkData"];
+        currentArtwork=[data isKindOfClass:[NSData class]]?[UIImage imageWithData:data]:nil;
+        thumbnail.image=currentArtwork;
+        if(!currentArtwork)thumbnail.hidden=YES;
+    });
+}
+static UIImage *findArtwork(UIView *v, NSUInteger depth) {
+    if(!v || depth>12)return nil;
+    if([v isKindOfClass:[UIImageView class]]) {
+        UIImage *im=((UIImageView *)v).image;
+        if(im && im.size.width>=100 && im.size.height>=100 &&
+           fabs(im.size.width/im.size.height-1)<0.2)return im;
+    }
+    for(UIView *child in v.subviews){UIImage *im=findArtwork(child,depth+1);if(im)return im;}
+    return nil;
+}
 static __weak UIView *moved;
 static CGRect originalFrame, lastFrame;
 static void restorePosition(void) {
@@ -45,21 +74,41 @@ static void apply(void) {
     BOOL active=root.window && !root.hidden && root.bounds.size.width>root.bounds.size.height &&
         flag(controller,@"isShowingMediaControls") && !flag(controller,@"isPasscodeLockVisible") &&
         !flag(root,@"isScrolling") && !flag(root,@"mediaControlsHidden") && controls && !controls.hidden;
-    if(!active){restorePosition();restore(keep);return;}
+    if(!active){restorePosition();[thumbnail removeFromSuperview];thumbnail=nil;restore(keep);return;}
+    refreshArtwork();
+    id now=iv(controller,"_nowPlayingController");
+    UIImage *artwork=currentArtwork;
+    if(!artwork && flag(now,@"isNowPlayingPluginActive"))artwork=findArtwork(view(iv(root,"_pluginView")),0);
     UIView *target=container?:controls;
     if(target.superview && !target.hidden && target.bounds.size.height>0) {
         if(moved!=target){restorePosition();moved=target;originalFrame=target.frame;}
         else if(!CGRectEqualToRect(target.frame,lastFrame)) originalFrame=target.frame;
         CGRect current=[target convertRect:target.bounds toView:root];
+        CGRect visible=[controls convertRect:controls.bounds toView:root];
+        CGFloat size=90, gap=20;
+        BOOL show=artwork && visible.size.width>0 && visible.size.width+size+gap<=root.bounds.size.width-24;
+        CGFloat desiredX=(root.bounds.origin.x+root.bounds.size.width/2)+(show?(size+gap)/2:0);
+        CGFloat dx=desiredX-(visible.origin.x+visible.size.width/2);
         CGFloat dy=CGRectGetMaxY(root.bounds)-28-CGRectGetMaxY(current);
-        if(fabs(dy)>0.5) {
+        if(show && visible.size.height<size)dy-= (size-visible.size.height)/2;
+        if(fabs(dx)>0.5 || fabs(dy)>0.5) {
             CGPoint p=[root convertPoint:CGPointZero toView:target.superview];
-            CGPoint q=[root convertPoint:CGPointMake(0,dy) toView:target.superview];
+            CGPoint q=[root convertPoint:CGPointMake(dx,dy) toView:target.superview];
             CGRect f=target.frame; f.origin.x+=q.x-p.x; f.origin.y+=q.y-p.y; target.frame=f;
         }
         lastFrame=target.frame;
-    }
-    id now=iv(controller,"_nowPlayingController");
+        if(show) {
+            if(!thumbnail){thumbnail=[[UIImageView alloc] init];thumbnail.contentMode=UIViewContentModeScaleAspectFill;thumbnail.clipsToBounds=YES;thumbnail.userInteractionEnabled=NO;
+                // Use KVC to avoid linking the legacy QuartzCore stub.
+                [[thumbnail valueForKey:@"layer"] setValue:@6 forKey:@"cornerRadius"];
+            }
+            if(thumbnail.superview!=target.superview)[target.superview addSubview:thumbnail];
+            CGRect player=[controls convertRect:controls.bounds toView:root];
+            CGRect picture=CGRectMake(player.origin.x-gap-size,(player.origin.y+player.size.height/2)-size/2,size,size);
+            thumbnail.frame=[root convertRect:picture toView:target.superview];
+            thumbnail.image=artwork; thumbnail.hidden=NO;
+        } else { [thumbnail removeFromSuperview];thumbnail=nil; }
+    } else { [thumbnail removeFromSuperview];thumbnail=nil; }
     if(flag(now,@"isNowPlayingPluginActive")) {
         UIView *art=view(iv(root,"_pluginView"));
         UIView *bg=view(get(root,@"pluginBackgroundView"));
@@ -74,6 +123,8 @@ __attribute__((constructor)) static void start(void) {
        ![[UIDevice currentDevice].systemVersion hasPrefix:@"9."])return;
     dispatch_async(dispatch_get_main_queue(), ^{
         hiddenViews=[NSMapTable weakToStrongObjectsMapTable];
+        void *handle=dlopen("/System/Library/PrivateFrameworks/MediaRemote.framework/MediaRemote",RTLD_LAZY);
+        if(handle)nowPlayingInfo=(NowPlayingInfoFn)dlsym(handle,"MRMediaRemoteGetNowPlayingInfo");
         static dispatch_source_t timer;
         timer=dispatch_source_create(DISPATCH_SOURCE_TYPE_TIMER,0,0,dispatch_get_main_queue());
         dispatch_source_set_timer(timer,dispatch_time(DISPATCH_TIME_NOW,NSEC_PER_SEC/2),NSEC_PER_SEC/2,NSEC_PER_SEC/10);

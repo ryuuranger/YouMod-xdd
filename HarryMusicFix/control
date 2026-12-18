@@ -1,0 +1,9 @@
+Package: com.ryuuranger.harrymusicfix
+Name: HarryMusicFix
+Version: 0.1.0
+Architecture: iphoneos-arm
+Description: Experimental landscape lock screen native music controls positioning and artwork/blur suppression for iOS 9.
+Maintainer: Harry
+Author: Harry
+Section: Tweaks
+Depends: mobilesubstrate, firmware (>= 9.0), firmware (<< 10.0)

@@ -1,2 +1,2 @@
-# 1.0.2 compatibility test
-Static HTML/CSS only. Build extracts working Harry Hub Clock package and mirrors its widget entry paths in a separate folder. No XenInfo, controls, timers, or native code in this test. Remove old widget selection before upgrading. Select Harry Music Widget Test. Buttons are decorative only. Device test required.
+# 1.0.3 compatibility test
+Same working package layout as 1.0.2. Strong text shadows and higher contrast. Adds only passive mainUpdate music metadata callback; no timers, artwork requests, command URLs, or native hooks. Buttons are decorative. Enable Music in XenInfo if installed. Device verification required.

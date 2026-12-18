@@ -42,5 +42,5 @@ for parent in sorted(set(p.parent for p in entries)):
             except Exception as e: print('metadata skipped',p,e)
 PY
 cp control stage/DEBIAN/
-dpkg-deb --root-owner-group -Zgzip --build stage out/HarryMusicWidget_1.0.2_iphoneos-arm.deb
+dpkg-deb --root-owner-group -Zgzip --build stage out/HarryMusicWidget_1.0.3_iphoneos-arm.deb
 dpkg-deb -c out/*.deb

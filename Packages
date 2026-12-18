@@ -29,16 +29,16 @@ SHA256: ca290b420d9f33b6fa013f57fcede5902cf292b055d73ef0e5d6ff568a5c2506
 
 Package: com.ryuuranger.harrymusicfix
 Name: HarryMusicFix
-Version: 0.2.2
+Version: 0.2.3
 Architecture: iphoneos-arm
-Description: Experimental landscape lock screen native music controls positioning and small album artwork and blur suppression for iOS 9.
+Description: Experimental opt-in landscape music patch; disabled unless HarryMusicFix.enable exists in user Media.
 Maintainer: Harry
 Author: Harry
 Section: Tweaks
 Depends: mobilesubstrate, firmware (>= 9.0), firmware (<< 10.0)
-Filename: debs/HarryMusicFix_0.2.2_iphoneos-arm.deb
-Size: 9842
-MD5sum: a7eaaad11e6a716945253f26c2e11d09
-SHA1: 4b4db1fead68759bfe49957f2ee8d69cedd90ce1
-SHA256: eab974d4d6282eacba6df3e876c06c4a4efaaf04791c3bdf3e72392e71dcae85
+Filename: debs/HarryMusicFix_0.2.3_iphoneos-arm.deb
+Size: 9258
+MD5sum: bc36fc84b9388ca29ed2722d9373e831
+SHA1: 93e51f0454495cd723f8d9abbe10525047035332
+SHA256: 01b0f3c990127032d9bbfebbdadae7c4129a7a08bc546cb7fd34fe9009e7f3a1
 

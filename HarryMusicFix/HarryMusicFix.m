@@ -71,7 +71,6 @@ static void restorePosition(void) {
     if(v && CGRectEqualToRect(v.frame,lastFrame))v.frame=originalFrame;
     moved=nil;
 }
-static BOOL failed;
 static BOOL enabled(void) {
     return [[NSFileManager defaultManager] fileExistsAtPath:@"/var/mobile/Media/HarryMusicFix.enable"];
 }
@@ -151,15 +150,7 @@ __attribute__((constructor)) static void start(void) {
         static dispatch_source_t timer;
         timer=dispatch_source_create(DISPATCH_SOURCE_TYPE_TIMER,0,0,dispatch_get_main_queue());
         dispatch_source_set_timer(timer,dispatch_time(DISPATCH_TIME_NOW,15*NSEC_PER_SEC),NSEC_PER_SEC/2,NSEC_PER_SEC/10);
-        dispatch_source_set_event_handler(timer,^{ @autoreleasepool {
-            if(failed)return;
-            @try { apply(); } @catch(NSException *e) {
-                failed=YES;
-                [[NSFileManager defaultManager] removeItemAtPath:@"/var/mobile/Media/HarryMusicFix.enable" error:nil];
-                @try { restorePosition(); [thumbnail removeFromSuperview]; thumbnail=nil; restore([NSMutableSet set]); } @catch(NSException *ignored) {}
-                NSLog(@"HarryMusicFix disabled after exception: %@",e);
-            }
-        } });
+        dispatch_source_set_event_handler(timer,^{ @autoreleasepool { apply(); } });
         dispatch_resume(timer);
     });
 }

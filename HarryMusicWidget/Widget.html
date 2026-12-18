@@ -4,8 +4,8 @@ body { margin:0; background:transparent; color:white; font-family:Helvetica,Aria
 #panel { position:absolute; bottom:42px; left:50%; margin-left:-260px; width:520px; height:154px; border-radius:24px; background:rgba(25,35,48,.27); box-shadow:0 4px 14px rgba(0,0,0,.15); border:1px solid rgba(255,255,255,.3); }
 #cover { position:absolute; left:20px; top:20px; width:112px; height:112px; background:rgba(255,255,255,.12); border-radius:13px; text-align:center; line-height:112px; font-size:42px; }
 #info { position:absolute; left:152px; top:24px; right:20px; } h2 { font-size:22px; font-weight:700; margin:0 0 6px; overflow:hidden; white-space:nowrap; text-overflow:ellipsis; } p { margin:0; font-size:15px; opacity:.95; overflow:hidden; white-space:nowrap; text-overflow:ellipsis; } #buttons { font-size:25px; margin-top:20px; text-align:center; letter-spacing:0; }
-#cover{overflow:hidden}#cover img{position:absolute;left:0;top:0;width:112px;height:112px;border-radius:13px}#timebar{display:none;margin-top:7px;font-size:11px}#rail{height:3px;background:rgba(255,255,255,.3)}#progress{height:3px;background:white;width:0} .moving{display:inline-block;white-space:nowrap;-webkit-animation:hmScroll 14s linear infinite}@-webkit-keyframes hmScroll{0%,12%{-webkit-transform:translateX(0)}88%,100%{-webkit-transform:translateX(-50%)}}</style></head><body><div id="panel"><div id="cover">&#9835;</div><div id="info"><h2 id="song">Harry Music Widget</h2><p id="performer">Music information test</p><div id="timebar"><div id="rail"><div id="progress"></div></div><span id="times"></span></div><div id="buttons"><svg id="previous" width="28" height="28" viewBox="0 0 24 24" style="margin:0 19px;vertical-align:middle"><path fill="white" d="M4 4h3v16H4z M20 4L7 12l13 8z"/></svg><svg id="play" width="30" height="30" viewBox="0 0 24 24" style="margin:0 19px;vertical-align:middle"><path id="playIcon" fill="white" d="M7 3l15 9-15 9z"/></svg><svg id="next" width="28" height="28" viewBox="0 0 24 24" style="margin:0 19px;vertical-align:middle"><path fill="white" d="M17 4h3v16h-3z M4 4l13 8-13 8z"/></svg></div></div></div><script src="config.js"></script><script>
-var hmLast='',hmImage=null;
+#cover{overflow:hidden}#cover{background-size:cover;background-position:center;background-repeat:no-repeat}#cover.has-art{color:transparent}#hmDebug{display:none;position:absolute;bottom:2px;left:4px;right:4px;font-size:10px;white-space:normal;word-break:break-all}#timebar{display:none;margin-top:7px;font-size:11px}#rail{height:3px;background:rgba(255,255,255,.3)}#progress{height:3px;background:white;width:0} .moving{display:inline-block;white-space:nowrap;-webkit-animation:hmScroll 14s linear infinite}@-webkit-keyframes hmScroll{0%,12%{-webkit-transform:translateX(0)}88%,100%{-webkit-transform:translateX(-50%)}}</style></head><body><div id="panel"><div id="cover">&#9835;</div><div id="info"><h2 id="song">Harry Music Widget</h2><p id="performer">Music information test</p><div id="timebar"><div id="rail"><div id="progress"></div></div><span id="times"></span></div><div id="buttons"><svg id="previous" width="28" height="28" viewBox="0 0 24 24" style="margin:0 19px;vertical-align:middle"><path fill="white" d="M4 4h3v16H4z M20 4L7 12l13 8z"/></svg><svg id="play" width="30" height="30" viewBox="0 0 24 24" style="margin:0 19px;vertical-align:middle"><path id="playIcon" fill="white" d="M7 3l15 9-15 9z"/></svg><svg id="next" width="28" height="28" viewBox="0 0 24 24" style="margin:0 19px;vertical-align:middle"><path fill="white" d="M17 4h3v16h-3z M4 4l13 8-13 8z"/></svg></div></div><div id="hmDebug"></div></div><script src="config.js"></script><script>
+var hmLast='',hmTap='';
 function hmEl(id){return document.getElementById(id);}
 function hmOn(v){return v===true||v===1||v==='true'||v==='1';}
 function hmText(n,v){
@@ -22,16 +22,17 @@ function mainUpdate(type) {
  if(t==='(null)'||t==='null')t='';
  if(a==='(null)'||a==='null')a='';
  var panel=hmEl('panel');
- panel.style.display=(!t&&typeof autoHide!=='undefined'&&hmOn(autoHide)&&typeof title!=='undefined')?'none':'block';
+ var known=typeof isplaying!=='undefined'; var active=known&&hmOn(isplaying);
+ panel.style.display=(typeof autoHide!=='undefined'&&hmOn(autoHide)&&known&&!active)?'none':'block';
  hmText(hmEl('song'),t||'Harry Music Widget');hmText(hmEl('performer'),t?a:'No music information');
  if(typeof enableArtwork!=='undefined'&&hmOn(enableArtwork)&&t&&hmLast!==t+'|'+a){
   hmLast=t+'|'+a;
-  if(!hmImage){hmImage=document.createElement('img');hmImage.style.display='none';hmImage.onload=function(){this.style.display='block';};hmImage.onerror=function(){this.style.display='none';};hmEl('cover').appendChild(hmImage);}
-  hmImage.style.display='none';hmImage.src='/var/mobile/Documents/Artwork.jpg';
+  hmEl('cover').style.backgroundImage='url("file:///var/mobile/Documents/Artwork.jpg")';
+  hmEl('cover').className='has-art';
  }
- if(!t&&hmImage){hmImage.style.display='none';hmLast='';}
+ if(!t){hmEl('cover').style.backgroundImage='none';hmEl('cover').className='';hmLast='';}
  if(typeof enableControls!=='undefined'&&hmOn(enableControls)){
-  var active=typeof isplaying!=='undefined'&&hmOn(isplaying);
+  
   hmEl('playIcon').setAttribute('d',active?'M5 4h5v16H5z M14 4h5v16h-5z':'M7 3l15 9-15 9z');
  }
  if(typeof enableProgress!=='undefined'&&hmOn(enableProgress)){
@@ -40,10 +41,11 @@ function mainUpdate(type) {
   hmEl('timebar').style.display=valid?'block':'none';hmEl('buttons').style.marginTop=valid?'4px':'20px';
   if(valid){hmEl('progress').style.width=(100*e/d)+'%';hmEl('times').textContent=String(currentElapsedTime)+' / '+String(currentDuration);}
  }
+ hmDebug();
 }
-if(typeof enableControls!=='undefined'&&hmOn(enableControls)){
- hmEl('previous').onclick=function(){window.location.href='xeninfo:prevtrack';};
- hmEl('play').onclick=function(){window.location.href='xeninfo:playpause';};
- hmEl('next').onclick=function(){window.location.href='xeninfo:nexttrack';};
-}
+function hmCommand(c){if(typeof enableControls==='undefined'||!hmOn(enableControls))return;hmTap=c;hmDebug();window.location='xeninfo:'+c;}
+function hmDebug(){if(typeof showDiagnostics==='undefined'||!hmOn(showDiagnostics))return;var out=hmEl('hmDebug');out.style.display='block';out.textContent='playing: '+(typeof isplaying==='undefined'?'missing':String(isplaying))+' | duration: '+(typeof currentDuration==='undefined'?'missing':String(currentDuration))+' | elapsed: '+(typeof currentElapsedTime==='undefined'?'missing':String(currentElapsedTime))+' | tap: '+(hmTap||'none');}
+hmEl('previous').onclick=function(){hmCommand('prevtrack');};
+hmEl('play').onclick=function(){hmCommand('playpause');};
+hmEl('next').onclick=function(){hmCommand('nexttrack');};
 </script></body></html>

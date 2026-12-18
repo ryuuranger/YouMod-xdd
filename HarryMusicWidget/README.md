@@ -1,2 +1,2 @@
-# 1.1.2 Safe Config
-Based on device-tested 1.0.3. All optional features disabled by default. Open Xen HTML widget gear to edit config.js, or edit config.js in Filza if editor unavailable. Enable one option at a time; disable if unstable. No timers or native hooks. Artwork and controls not verified on XenInfo 0.9. AutoHide can hide editor when it receives empty title. Keep off until positioned. Progress only when actual values supplied.
+# 1.1.3 Legacy diagnostics
+All options default OFF. CSS artwork loads only when explicitly enabled; may still crash old WebKit and may cache stale artwork. Auto Hide uses isplaying, so paused tracks disappear too. Controls use documented XenInfo window.location commands; diagnostics display tap and exposed playback/time values. Duration is not in the public music API documentation; no fabricated timeline. Exact 0.9 source and device behavior not verified. Disable artwork immediately if unstable.

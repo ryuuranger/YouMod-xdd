@@ -27,9 +27,9 @@ jobs:
       - name: Fetch legacy SDK
         run: |
           git clone --depth 1 --filter=blob:none --sparse https://github.com/theos/sdks.git "$RUNNER_TEMP/legacy-sdks"
-          git -C "$RUNNER_TEMP/legacy-sdks" sparse-checkout set iPhoneOS9.3.sdk
+          git -C "$RUNNER_TEMP/legacy-sdks" sparse-checkout set iPhoneOS10.3.sdk
       - name: Compile and validate ARMv7 package
-        run: bash HarryAlwaysOn/build.sh "$RUNNER_TEMP/legacy-sdks/iPhoneOS9.3.sdk"
+        run: bash HarryAlwaysOn/build.sh "$RUNNER_TEMP/legacy-sdks/iPhoneOS10.3.sdk"
       - uses: actions/upload-artifact@v4
         with:
           name: HarryAlwaysOn-iOS9-armv7

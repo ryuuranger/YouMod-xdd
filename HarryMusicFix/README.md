@@ -4,3 +4,5 @@ Experimental iOS 9 ARMv7 landscape-only SpringBoard patch. Moves existing media 
 Version 0.2.0 adds a 90-point album thumbnail, 20-point spacing and centers the combined group when sufficient width is available. Artwork from MediaRemote or native plugin fallback. No new player. Previous .deb retained.
 
 0.2.1: handle full-width iPad media containers, native media info artwork fallback, and scoped lockscreen dim overlays. Does not change hardware brightness or idle timer.
+
+0.2.2: position actual controls after native layout and scope wallpaper alpha override to landscape music lockscreen; remove zoom-overlay requester that could trigger layout resets.

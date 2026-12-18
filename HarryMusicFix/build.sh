@@ -22,6 +22,6 @@ xcrun lipo "$dir/HarryMusicFix.dylib" -verify_arch armv7
 xcrun lipo "$dir/HarryMusicFix.dylib" -info
 cp HarryMusicFix.plist "$dir/"
 cp control "$stage/DEBIAN/"
-dpkg-deb --root-owner-group -Zgzip --build "$stage" "$out/HarryMusicFix_0.2.1_iphoneos-arm.deb"
-test "$(dpkg-deb -f "$out/HarryMusicFix_0.2.1_iphoneos-arm.deb" Architecture)" = iphoneos-arm
-dpkg-deb -I "$out/HarryMusicFix_0.2.1_iphoneos-arm.deb"
+dpkg-deb --root-owner-group -Zgzip --build "$stage" "$out/HarryMusicFix_0.2.2_iphoneos-arm.deb"
+test "$(dpkg-deb -f "$out/HarryMusicFix_0.2.2_iphoneos-arm.deb" Architecture)" = iphoneos-arm
+dpkg-deb -I "$out/HarryMusicFix_0.2.2_iphoneos-arm.deb"

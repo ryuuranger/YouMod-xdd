@@ -87,7 +87,23 @@ static void restorePosition(void) {
     if(v && CGRectEqualToRect(v.frame,lastFrame))v.frame=originalFrame;
     moved=nil;
 }
-static void apply(void) {
+static BOOL applying;
+static void apply(void);
+static void (*originalLayout)(id,SEL);
+static void layoutHook(id obj,SEL sel) {
+    originalLayout(obj,sel);
+    if(!applying && [NSThread isMainThread])apply();
+}
+static BOOL activeWallpaper;
+static void (*originalAlpha)(id,SEL,double);
+static void alphaHook(id obj,SEL sel,double alpha) {
+    id manager=get(NSClassFromString(@"SBLockScreenManager"),@"sharedInstance");
+    id c=get(manager,@"lockScreenViewController");
+    UIView *v=view(get(c,@"lockScreenView"));
+    BOOL scope=activeWallpaper && v.window && v.bounds.size.width>v.bounds.size.height && flag(c,@"isShowingMediaControls") && !flag(c,@"isPasscodeLockVisible") && !flag(v,@"isScrolling");
+    originalAlpha(obj,sel,scope?1.0:alpha);
+}
+static void applyInner(void) {
     NSMutableSet *keep=[NSMutableSet set];
     id manager=get(NSClassFromString(@"SBLockScreenManager"),@"sharedInstance");
     id controller=get(manager,@"lockScreenViewController");
@@ -97,15 +113,18 @@ static void apply(void) {
     BOOL active=root.window && !root.hidden && root.bounds.size.width>root.bounds.size.height &&
         flag(controller,@"isShowingMediaControls") && !flag(controller,@"isPasscodeLockVisible") &&
         !flag(root,@"isScrolling") && !flag(root,@"mediaControlsHidden") && controls && !controls.hidden;
-    if(!active){setDimRoot(nil);restorePosition();[thumbnail removeFromSuperview];thumbnail=nil;restore(keep);return;}
+    activeWallpaper=active;
+    if(!active){restorePosition();[thumbnail removeFromSuperview];thumbnail=nil;restore(keep);return;}
     refreshArtwork();
-    setDimRoot(root);
     id media=get(NSClassFromString(@"SBMediaController"),@"sharedInstance");
     UIImage *nativeArtwork=artFromInfo(get(media,@"_nowPlayingInfo"));
     id now=iv(controller,"_nowPlayingController");
     UIImage *artwork=nativeArtwork?:currentArtwork;
     if(!artwork && flag(now,@"isNowPlayingPluginActive"))artwork=findArtwork(view(iv(root,"_pluginView")),0);
-    UIView *target=container?:controls;
+    id wallpaper=get(NSClassFromString(@"SBWallpaperController"),@"sharedInstance");
+    SEL alphaSel=NSSelectorFromString(@"setLockscreenOnlyWallpaperAlpha:");
+    if([wallpaper respondsToSelector:alphaSel])((void(*)(id,SEL,double))objc_msgSend)(wallpaper,alphaSel,1.0);
+    UIView *target=controls;
     if(target.superview && !target.hidden && target.bounds.size.height>0) {
         if(moved!=target){restorePosition();moved=target;originalFrame=target.frame;}
         else if(!CGRectEqualToRect(target.frame,lastFrame)) originalFrame=target.frame;
@@ -115,7 +134,7 @@ static void apply(void) {
         BOOL show=artwork && visible.size.width>0 && visible.size.width+size+gap<=root.bounds.size.width-24;
         CGFloat desiredX=(root.bounds.origin.x+root.bounds.size.width/2)+(show?(size+gap)/2:0);
         CGFloat dx=desiredX-(visible.origin.x+visible.size.width/2);
-        CGFloat dy=CGRectGetMaxY(root.bounds)-28-CGRectGetMaxY(current);
+        CGFloat dy=CGRectGetMaxY(root.bounds)-28-CGRectGetMaxY(visible);
         if(show && visible.size.height<size)dy-= (size-visible.size.height)/2;
         if(fabs(dx)>0.5 || fabs(dy)>0.5) {
             CGPoint p=[root convertPoint:CGPointZero toView:target.superview];
@@ -128,10 +147,10 @@ static void apply(void) {
                 // Use KVC to avoid linking the legacy QuartzCore stub.
                 [[thumbnail valueForKey:@"layer"] setValue:@6 forKey:@"cornerRadius"];
             }
-            if(thumbnail.superview!=root)[root addSubview:thumbnail];
+            if(thumbnail.superview!=target.superview)[target.superview addSubview:thumbnail];
             CGRect player=playerRect(controls,root);
             CGRect picture=CGRectMake(player.origin.x-gap-size,(player.origin.y+player.size.height/2)-size/2,size,size);
-            thumbnail.frame=picture;
+            thumbnail.frame=[root convertRect:picture toView:target.superview];
             thumbnail.image=artwork; thumbnail.hidden=NO;
         } else { [thumbnail removeFromSuperview];thumbnail=nil; }
     } else { [thumbnail removeFromSuperview];thumbnail=nil; }
@@ -142,15 +161,23 @@ static void apply(void) {
         if(bg && bg!=target && ![target isDescendantOfView:bg]) hide(bg,keep);
     }
     hide(view(iv(root,"_wallpaperBlurView")),keep);
-    hide(view(iv(root,"_zoomDownOverlayTopBackgroundView")),keep);
-    hide(view(iv(root,"_zoomDownOverlayBottomBackgroundView")),keep);
     restore(keep);
+}
+static void apply(void) {
+    if(applying)return;
+    applying=YES; applyInner(); applying=NO;
 }
 __attribute__((constructor)) static void start(void) {
     if(![[NSBundle mainBundle].bundleIdentifier isEqualToString:@"com.apple.springboard"] ||
        ![[UIDevice currentDevice].systemVersion hasPrefix:@"9."])return;
     dispatch_async(dispatch_get_main_queue(), ^{
         hiddenViews=[NSMapTable weakToStrongObjectsMapTable];
+        Class cls=NSClassFromString(@"SBLockScreenView");
+        Method m=class_getInstanceMethod(cls,NSSelectorFromString(@"_layoutMediaControlsView"));
+        if(m)originalLayout=(void(*)(id,SEL))method_setImplementation(m,(IMP)layoutHook);
+        Class wc=NSClassFromString(@"SBWallpaperController");
+        Method am=class_getInstanceMethod(wc,NSSelectorFromString(@"setLockscreenOnlyWallpaperAlpha:"));
+        if(am)originalAlpha=(void(*)(id,SEL,double))method_setImplementation(am,(IMP)alphaHook);
         void *handle=dlopen("/System/Library/PrivateFrameworks/MediaRemote.framework/MediaRemote",RTLD_LAZY);
         if(handle)nowPlayingInfo=(NowPlayingInfoFn)dlsym(handle,"MRMediaRemoteGetNowPlayingInfo");
         static dispatch_source_t timer;

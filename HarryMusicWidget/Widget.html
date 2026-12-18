@@ -11,29 +11,25 @@
 #controls{text-align:center;margin-top:9px;white-space:nowrap}button{width:62px;height:46px;padding:5px;margin:0 7px;background:transparent;border:0;color:white;vertical-align:middle;-webkit-appearance:none;-webkit-tap-highlight-color:transparent}button:active{opacity:.55}svg{vertical-align:middle;fill:white}#play{width:72px}
 #panel.no-time #controls{margin-top:20px}
 @media (orientation:portrait){#panel{visibility:hidden}}
-</style></head><body><div id="panel" class="no-time"><div id="cover"><span>&#9835;</span><img id="art" alt=""></div><div id="info">
+.line .moving{-webkit-animation:harryscroll 12s linear infinite;animation:harryscroll 12s linear infinite}@-webkit-keyframes harryscroll{0%,15%{-webkit-transform:translateX(0)}85%,100%{-webkit-transform:translateX(-50%)}}@keyframes harryscroll{0%,15%{transform:translateX(0)}85%,100%{transform:translateX(-50%)}}</style></head><body><div id="panel" class="no-time"><div id="cover"><span>&#9835;</span><img id="art" alt=""></div><div id="info">
 <div class="line song" id="songLine"><span class="inner" id="song"></span></div>
 <div class="line artist" id="artistLine"><span class="inner" id="performer"></span></div>
 <div id="timeline"><div class="track"><div class="fill" id="fill"></div></div><div class="times"><span id="elapsed"></span><span class="right" id="remaining"></span></div></div>
 <div id="controls"><button id="prev" aria-label="Previous"><svg width="29" height="29" viewBox="0 0 24 24"><path d="M4 4h3v16H4z M20 4L7 12l13 8z"/></svg></button><button id="play" aria-label="Play or pause"><svg width="35" height="35" viewBox="0 0 24 24"><path id="playPath" d="M7 3l15 9-15 9z"/></svg></button><button id="next" aria-label="Next"><svg width="29" height="29" viewBox="0 0 24 24"><path d="M17 4h3v16h-3z M4 4l13 8-13 8z"/></svg></button></div>
 </div></div>
 <script>
-var panel=document.getElementById('panel'), art=document.getElementById('art'), lastKey=null, playing=false, total=0, position=0, stamp=0, timer=null, artworkRetry=null;
-var preview=location.search.indexOf('preview=1')!==-1;
+(function(){
+var panel=document.getElementById('panel'),art=document.getElementById('art'),lastKey='',preview=location.search.indexOf('preview=1')!==-1;
 function el(id){return document.getElementById(id);}
 function clean(v){if(v===undefined||v===null)return '';v=String(v);return /^(\(null\)|null|undefined)$/i.test(v)?'':v;}
-function seconds(v){v=clean(v);if(!v)return null;var p=v.split(':'),n=0,i;if(p.length>3)return null;for(i=0;i<p.length;i++){if(!/^\d+(\.\d+)?$/.test(p[i]))return null;n=n*60+Number(p[i]);}return isFinite(n)&&n>=0?n:null;}
+function line(id,value){var n=el(id);if(n.getAttribute('data-value')===value)return;n.setAttribute('data-value',value);n.className='inner';n.textContent=value;if(n.offsetWidth>n.parentNode.clientWidth){n.textContent=value+'     \u00a0     '+value+'     \u00a0     ';n.className='inner moving';}}
+function seconds(v){v=clean(v);if(!v)return null;var p=v.split(':'),n=0,i;for(i=0;i<p.length;i++){if(!/^\d+(\.\d+)?$/.test(p[i]))return null;n=n*60+Number(p[i]);}return isFinite(n)&&n>=0?n:null;}
 function fmt(n){n=Math.floor(Math.max(0,n));return Math.floor(n/60)+':'+('0'+n%60).slice(-2);}
-function setLine(id,value){var node=el(id);if(node.getAttribute('data-value')===value)return;node.setAttribute('data-value',value);node.textContent=value;node.style.webkitTransform='translateX(0px)';node._start=Date.now();}
-function scrollLine(id,wrapper){var n=el(id),w=el(wrapper),distance=n.offsetWidth-w.clientWidth;if(distance<=1){n.style.webkitTransform='translateX(0px)';return;}var travel=distance/25,cycle=2+travel+2+travel;var phase=((Date.now()-(n._start||Date.now()))/1000)%cycle;var x=phase<2?0:phase<2+travel?(phase-2)*25:phase<4+travel?distance:Math.max(0,distance-(phase-4-travel)*25);n.style.webkitTransform='translateX('+(-Math.min(distance,x))+'px)';}
-function draw(){if(panel.style.display==='none'||document.hidden)return;scrollLine('song','songLine');scrollLine('performer','artistLine');if(total>0){var p=Math.min(total,position+(playing?(Date.now()-stamp)/1000:0));el('fill').style.width=(100*p/total)+'%';el('elapsed').textContent=fmt(p);el('remaining').textContent='−'+fmt(total-p);}}
-function refreshTimer(){if(timer===null)timer=setInterval(draw,80);}
-function stopTimer(){if(timer!==null){clearInterval(timer);timer=null;}}
 art.onload=function(){art.style.display='block';};art.onerror=function(){art.style.display='none';};
-function updateArtwork(key){if(artworkRetry!==null){clearTimeout(artworkRetry);artworkRetry=null;}art.style.display='none';art.src='file:///var/mobile/Documents/Artwork.jpg?track='+Date.now();artworkRetry=setTimeout(function(){artworkRetry=null;if(lastKey===key&&art.style.display==='none')art.src='file:///var/mobile/Documents/Artwork.jpg?track='+Date.now();},1200);}
-function updateMusic(t,a,b,p,d,e){t=clean(t);a=clean(a);b=clean(b);if(!t){panel.style.display='none';stopTimer();lastKey=null;if(artworkRetry!==null){clearTimeout(artworkRetry);artworkRetry=null;}art.style.display='none';art.removeAttribute('src');return;}panel.style.display='block';setLine('song',t);setLine('performer',a||b);var key=t+'|'+a+'|'+b;if(lastKey!==key){lastKey=key;if(!preview)updateArtwork(key);}var nextPlaying=p===true||p===1||p==='1'||p==='true';var dd=seconds(d),ee=seconds(e);total=dd!==null&&ee!==null&&dd>0&&ee<=dd?dd:0;position=total?ee:0;stamp=Date.now();playing=nextPlaying;el('playPath').setAttribute('d',playing?'M5 4h5v16H5z M14 4h5v16h-5z':'M7 3l15 9-15 9z');panel.className=total?'':'no-time';el('timeline').style.display=total?'block':'none';refreshTimer();draw();}
-function mainUpdate(type){if(type&&type!=='music')return;updateMusic(typeof title==='undefined'?'':title,typeof artist==='undefined'?'':artist,typeof album==='undefined'?'':album,typeof isplaying==='undefined'?false:isplaying,typeof currentDuration==='undefined'?(typeof durationSeconds==='undefined'?null:durationSeconds):currentDuration,typeof currentElapsedTime==='undefined'?(typeof elapsedSeconds==='undefined'?null:elapsedSeconds):currentElapsedTime);}
-function command(c){if(!preview&&lastKey!==null)window.location='xeninfo:'+c;}
+function update(t,a,p,d,e){t=clean(t);a=clean(a);if(!t){panel.style.display='none';lastKey='';return;}panel.style.display='block';line('song',t);line('performer',a);var key=t+'|'+a;if(lastKey!==key){lastKey=key;art.style.display='none';if(!preview){art.removeAttribute('src');art.src='/var/mobile/Documents/Artwork.jpg';}}var active=p===true||p===1||p==='1'||p==='true';el('playPath').setAttribute('d',active?'M5 4h5v16H5z M14 4h5v16h-5z':'M7 3l15 9-15 9z');var total=seconds(d),pos=seconds(e),valid=total>0&&pos!==null&&pos<=total;panel.className=valid?'':'no-time';el('timeline').style.display=valid?'block':'none';if(valid){el('fill').style.width=(100*pos/total)+'%';el('elapsed').textContent=fmt(pos);el('remaining').textContent='−'+fmt(total-pos);}}
+window.mainUpdate=function(type){if(type&&type!=='music')return;update(typeof title==='undefined'?'':title,typeof artist==='undefined'?'':artist,typeof isplaying==='undefined'?false:isplaying,typeof currentDuration==='undefined'?null:currentDuration,typeof currentElapsedTime==='undefined'?null:currentElapsedTime);};
+function command(c){if(!preview&&lastKey)window.location.href='xeninfo:'+c;}
 el('prev').onclick=function(){command('prevtrack');};el('play').onclick=function(){command('playpause');};el('next').onclick=function(){command('nexttrack');};
-if(preview)updateMusic('Một bài hát không vui mấy — phiên bản acoustic rất dài','T.R.I và một nghệ sĩ có tên rất dài','Demo',true,'4:00','1:24');
+if(preview)update('Một bài hát rất dài — phiên bản acoustic','T.R.I và một nghệ sĩ có tên rất dài',true,'4:00','1:24');
+}());
 </script></body></html>

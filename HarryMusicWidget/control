@@ -1,6 +1,6 @@
 Package: com.ryuuranger.harrymusicwidget
-Name: Harry Music Widget
-Version: 1.1.0
+Name: Harry Music Widget (Legacy)
+Version: 1.1.1
 Architecture: iphoneos-arm
 Maintainer: Harry
 Section: Widgets

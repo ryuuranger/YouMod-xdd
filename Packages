@@ -12,3 +12,18 @@ Section: Widgets
 Description: Lock screen clock with customizable text, Vietnamese dates, and Hai Phong weather.
 Name: Harry Hub Clock
 
+Package: com.ryuuranger.harryalwayson
+Name: HarryAlwaysOn
+Version: 0.1.0
+Architecture: iphoneos-arm
+Description: Experimental always-on lock screen for iOS 9; no display changes.
+Maintainer: Harry
+Author: Harry
+Section: Tweaks
+Depends: mobilesubstrate, firmware (>= 9.0), firmware (<< 10.0)
+Filename: debs/HarryAlwaysOn_0.1.0_iphoneos-arm.deb
+Size: 4564
+MD5sum: 13273bb5a5f49cfb571e766fa6fa336a
+SHA1: 6eabe46ef1da63a8341df6e1f82f41ec90ff8a6a
+SHA256: ca290b420d9f33b6fa013f57fcede5902cf292b055d73ef0e5d6ff568a5c2506
+

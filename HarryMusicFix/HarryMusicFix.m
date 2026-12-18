@@ -35,16 +35,23 @@ static BOOL requestPending;
 static CFTimeInterval lastRequest;
 typedef void (*NowPlayingInfoFn)(dispatch_queue_t, void (^)(CFDictionaryRef));
 static NowPlayingInfoFn nowPlayingInfo;
+static UIImage *artFromInfo(id info) {
+    if(![info isKindOfClass:[NSDictionary class]])return nil;
+    for(id key in info) {
+        if(![key isKindOfClass:[NSString class]] || [key rangeOfString:@"artwork" options:NSCaseInsensitiveSearch].location==NSNotFound)continue;
+        id value=info[key];
+        if([value isKindOfClass:[NSData class]]) { UIImage *im=[UIImage imageWithData:value];if(im)return im; }
+        if([value isKindOfClass:[UIImage class]])return value;
+    }
+    return nil;
+}
 static void refreshArtwork(void) {
     if(!nowPlayingInfo || requestPending || CFAbsoluteTimeGetCurrent()-lastRequest<2.0)return;
     lastRequest=CFAbsoluteTimeGetCurrent(); requestPending=YES;
     nowPlayingInfo(dispatch_get_main_queue(), ^(CFDictionaryRef info) {
         requestPending=NO;
         NSDictionary *d=(__bridge NSDictionary *)info;
-        id data=d[@"kMRMediaRemoteNowPlayingInfoArtworkData"];
-        currentArtwork=[data isKindOfClass:[NSData class]]?[UIImage imageWithData:data]:nil;
-        thumbnail.image=currentArtwork;
-        if(!currentArtwork)thumbnail.hidden=YES;
+        currentArtwork=artFromInfo(d);
     });
 }
 static UIImage *findArtwork(UIView *v, NSUInteger depth) {
@@ -56,6 +63,22 @@ static UIImage *findArtwork(UIView *v, NSUInteger depth) {
     }
     for(UIView *child in v.subviews){UIImage *im=findArtwork(child,depth+1);if(im)return im;}
     return nil;
+}
+static __weak UIView *dimRoot;
+static void setDimRoot(UIView *root) {
+    SEL sel=NSSelectorFromString(@"setDimmingOverlaysHiddenForZoomDown:forRequestor:");
+    if(dimRoot!=root && [dimRoot respondsToSelector:sel])((void(*)(id,SEL,BOOL,id))objc_msgSend)(dimRoot,sel,NO,@"HarryMusicFix");
+    dimRoot=root;
+    if([root respondsToSelector:sel])((void(*)(id,SEL,BOOL,id))objc_msgSend)(root,sel,YES,@"HarryMusicFix");
+}
+static CGRect playerRect(UIView *controls, UIView *root) {
+    CGRect f=[controls convertRect:controls.bounds toView:root];
+    // On iPad the media view often spans the whole screen although its content is narrow.
+    if(f.size.width>root.bounds.size.width*0.75) {
+        CGFloat w=MIN(400.0,root.bounds.size.width*0.48);
+        f.origin.x+=(f.size.width-w)/2;f.size.width=w;
+    }
+    return f;
 }
 static __weak UIView *moved;
 static CGRect originalFrame, lastFrame;
@@ -74,17 +97,20 @@ static void apply(void) {
     BOOL active=root.window && !root.hidden && root.bounds.size.width>root.bounds.size.height &&
         flag(controller,@"isShowingMediaControls") && !flag(controller,@"isPasscodeLockVisible") &&
         !flag(root,@"isScrolling") && !flag(root,@"mediaControlsHidden") && controls && !controls.hidden;
-    if(!active){restorePosition();[thumbnail removeFromSuperview];thumbnail=nil;restore(keep);return;}
+    if(!active){setDimRoot(nil);restorePosition();[thumbnail removeFromSuperview];thumbnail=nil;restore(keep);return;}
     refreshArtwork();
+    setDimRoot(root);
+    id media=get(NSClassFromString(@"SBMediaController"),@"sharedInstance");
+    UIImage *nativeArtwork=artFromInfo(get(media,@"_nowPlayingInfo"));
     id now=iv(controller,"_nowPlayingController");
-    UIImage *artwork=currentArtwork;
+    UIImage *artwork=nativeArtwork?:currentArtwork;
     if(!artwork && flag(now,@"isNowPlayingPluginActive"))artwork=findArtwork(view(iv(root,"_pluginView")),0);
     UIView *target=container?:controls;
     if(target.superview && !target.hidden && target.bounds.size.height>0) {
         if(moved!=target){restorePosition();moved=target;originalFrame=target.frame;}
         else if(!CGRectEqualToRect(target.frame,lastFrame)) originalFrame=target.frame;
         CGRect current=[target convertRect:target.bounds toView:root];
-        CGRect visible=[controls convertRect:controls.bounds toView:root];
+        CGRect visible=playerRect(controls,root);
         CGFloat size=90, gap=20;
         BOOL show=artwork && visible.size.width>0 && visible.size.width+size+gap<=root.bounds.size.width-24;
         CGFloat desiredX=(root.bounds.origin.x+root.bounds.size.width/2)+(show?(size+gap)/2:0);
@@ -102,10 +128,10 @@ static void apply(void) {
                 // Use KVC to avoid linking the legacy QuartzCore stub.
                 [[thumbnail valueForKey:@"layer"] setValue:@6 forKey:@"cornerRadius"];
             }
-            if(thumbnail.superview!=target.superview)[target.superview addSubview:thumbnail];
-            CGRect player=[controls convertRect:controls.bounds toView:root];
+            if(thumbnail.superview!=root)[root addSubview:thumbnail];
+            CGRect player=playerRect(controls,root);
             CGRect picture=CGRectMake(player.origin.x-gap-size,(player.origin.y+player.size.height/2)-size/2,size,size);
-            thumbnail.frame=[root convertRect:picture toView:target.superview];
+            thumbnail.frame=picture;
             thumbnail.image=artwork; thumbnail.hidden=NO;
         } else { [thumbnail removeFromSuperview];thumbnail=nil; }
     } else { [thumbnail removeFromSuperview];thumbnail=nil; }
@@ -116,6 +142,8 @@ static void apply(void) {
         if(bg && bg!=target && ![target isDescendantOfView:bg]) hide(bg,keep);
     }
     hide(view(iv(root,"_wallpaperBlurView")),keep);
+    hide(view(iv(root,"_zoomDownOverlayTopBackgroundView")),keep);
+    hide(view(iv(root,"_zoomDownOverlayBottomBackgroundView")),keep);
     restore(keep);
 }
 __attribute__((constructor)) static void start(void) {

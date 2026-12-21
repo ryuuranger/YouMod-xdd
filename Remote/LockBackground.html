@@ -10,7 +10,7 @@ body { margin:0; background:transparent; color:white; font-family:Helvetica,Aria
 #buttons span *{pointer-events:none}
 #buttons span.pressed,#buttons span:active{background:rgba(255,255,255,.42)}
 #panel #hmDebug{display:block;left:auto;right:12px;bottom:7px;font-size:12px;z-index:8;pointer-events:none}
-#timebar{margin-top:6px;line-height:14px}#rail{border-radius:3px;overflow:hidden}#progress{border-radius:3px}#buttons{top:77px}#panel #hmDebug{font-size:10px;bottom:5px}</style></head><body><div id="panel"><div id="cover">&#9835;</div><div id="info"><h2 id="song">Âm nhạc</h2><p id="performer">Đang tải thông tin bài hát…</p><div id="timebar"><div id="rail"><div id="progress"></div></div><span id="times"></span></div><div id="buttons"><span role="button" tabindex="0" id="previous"><svg width="28" height="28" viewBox="0 0 24 24" style="margin:0 19px;vertical-align:middle"><path fill="white" d="M4 4h3v16H4z M20 4L7 12l13 8z"/></svg></span><span role="button" tabindex="0" id="play"><svg width="30" height="30" viewBox="0 0 24 24" style="margin:0 19px;vertical-align:middle"><path id="playIcon" fill="white" d="M7 3l15 9-15 9z"/></svg></span><span role="button" tabindex="0" id="next"><svg width="28" height="28" viewBox="0 0 24 24" style="margin:0 19px;vertical-align:middle"><path fill="white" d="M17 4h3v16h-3z M4 4l13 8-13 8z"/></svg></span></div></div><div id="hmDebug">Remote 1.0.9</div></div><script src="key.js?v=109"></script><script src="config.js"></script><script>
+#timebar{margin-top:6px;line-height:14px}#rail{border-radius:3px;overflow:hidden}#progress{border-radius:3px}#buttons{top:77px}#panel #hmDebug{font-size:10px;bottom:5px}</style></head><body><div id="panel"><div id="cover">&#9835;</div><div id="info"><h2 id="song">Âm nhạc</h2><p id="performer">Đang tải thông tin bài hát…</p><div id="timebar"><div id="rail"><div id="progress"></div></div><span id="times"></span></div><div id="buttons"><span role="button" tabindex="0" id="previous"><svg width="28" height="28" viewBox="0 0 24 24" style="margin:0 19px;vertical-align:middle"><path fill="white" d="M4 4h3v16H4z M20 4L7 12l13 8z"/></svg></span><span role="button" tabindex="0" id="play"><svg width="30" height="30" viewBox="0 0 24 24" style="margin:0 19px;vertical-align:middle"><path id="playIcon" fill="white" d="M7 3l15 9-15 9z"/></svg></span><span role="button" tabindex="0" id="next"><svg width="28" height="28" viewBox="0 0 24 24" style="margin:0 19px;vertical-align:middle"><path fill="white" d="M17 4h3v16h-3z M4 4l13 8-13 8z"/></svg></span></div></div><div id="hmDebug">Remote 1.0.10</div></div><script src="key.js?v=110"></script><script src="config.js"></script><script>
 var hmLast='',hmTap='',artOn=hmOn(window.enableArtwork),artKey='',seq=0,delay;
 function hmCover(key,force){
  var same=key===artKey;
@@ -68,14 +68,11 @@ function mainUpdate(type) {
  if(type&&type!=='music')return;
  receivedMusic=true;
  var t=hmClean(window.title),a=hmClean(window.artist);
- var active=hmOn(window.isplaying);
+
  hmVisibility(t);
  hmText(hmEl('song'),t||'Âm nhạc');hmText(hmEl('performer'),t?a:'Chưa có bài hát');
  hmCover(t ? t+'|'+a : '');
- if(typeof enableControls!=='undefined'&&hmOn(enableControls)){
-  
-  hmEl('playIcon').setAttribute('d',active?'M5 4h5v16H5z M14 4h5v16h-5z':'M7 3l15 9-15 9z');
- }
+
  hmTiming();
 
 }
@@ -84,13 +81,29 @@ function hmMedia(){
 }
 function hmClock(n){n=Math.floor(n);return Math.floor(n/60)+':'+(n%60<10?'0':'')+n%60;}
 var timingStatus='';
-function hmStatus(s){timingStatus=s;if(!hmClear)hmEl('hmDebug').textContent=s||'Remote 1.0.9';}
+function hmStatus(s){timingStatus=s;if(!hmClear)hmEl('hmDebug').textContent=s||'Remote 1.0.10';}
 var hmSample=null,hmPollAt=0,hmTrack='',hmPending=null;
-var changedAt=0;
+var changedAt=0,hmIntent=null,hmFastUntil=0,hmIconState=null;
+function hmIcon(active){
+ if(hmIconState===active)return;
+ hmIconState=active;
+ hmEl('playIcon').setAttribute('d',active?'M5 4h5v16H5z M14 4h5v16h-5z':'M7 3l15 9-15 9z');
+}
+function hmAt(sample,now){
+ return Math.min(sample.d,sample.e+Math.max(0,now-sample.t)*sample.r/1000);
+}
+function hmTapState(cmd,now){
+ hmFastUntil=now+2900;hmPollAt=now+260;
+ if(cmd!=='playpause')return;
+ var sample=hmIntent||hmSample;
+ var playing=sample?sample.r>0:hmOn(window.isplaying);
+ hmIntent={t:now,r:playing?0:1,d:sample?sample.d:0,e:sample?hmAt(sample,now):0};
+ hmTiming();
+}
 function hmPoll(){
  if(hmPending||Date.now()<hmPollAt)return;
  var track=artKey,node=document.createElement('script');
- hmPending=node;hmPollAt=Date.now()+3000;
+ hmPending=node;hmPollAt=Date.now()+(Date.now()<hmFastUntil?260:1450);
  window.hmClockData=null;
  function end(ok){
   if(node.parentNode)node.parentNode.removeChild(node);
@@ -100,7 +113,8 @@ function hmPoll(){
   if(!ok||!v)hmStatus('F1');
   else if(v[2]>0&&Math.abs(now-v[0]*1000)>12000)hmStatus('F2');
   else if(v[2]<=0||v[1]<0||v[1]>v[2]){hmStatus('F3');hmSample=null;}
-  else if(v[0]*1000+1000>=changedAt){
+  else if(v[0]*1000>=changedAt&&(!hmSample||v[0]*1000>=hmSample.t)){
+   if(hmIntent&&v[0]*1000>=hmIntent.t&&(v[3]>0)===(hmIntent.r>0))hmIntent=null;
    hmSample={d:v[2],e:v[1],r:v[3],t:v[0]*1000};hmStatus('');
   }
   hmTiming();
@@ -111,7 +125,11 @@ function hmPoll(){
  document.head.appendChild(node);
 }
 function hmTiming(){
- if(hmTrack!==artKey){changedAt=hmTrack?Date.now():0;hmTrack=artKey;hmSample=null;hmPollAt=0;hmPending=null;}
+ if(hmTrack!==artKey){changedAt=hmTrack?Date.now():0;hmTrack=artKey;hmSample=null;hmIntent=null;hmFastUntil=Date.now()+2500;hmPollAt=0;hmPending=null;}
+ var now=Date.now();
+ if(hmIntent&&now-hmIntent.t>=2600)hmIntent=null;
+ var sample=hmIntent||(hmSample&&now-hmSample.t<10000?hmSample:null);
+ hmIcon(sample?sample.r>0:hmOn(window.isplaying));
  var visible=hmOn(window.enableProgress)&&!!artKey;
  hmEl('timebar').style.display=visible?'block':'none';
  hmEl('buttons').style.marginTop=visible?'0px':'20px';
@@ -124,8 +142,8 @@ function hmTiming(){
   }
  }catch(err){}
  hmPoll();
- if(hmSample&&Date.now()-hmSample.t<10000){
-  d=hmSample.d;e=Math.min(d,hmSample.e+Math.max(0,Date.now()-hmSample.t)*hmSample.r/1000);
+ if(sample&&sample.d>0){
+  d=sample.d;e=hmAt(sample,now);
  }
  var valid=d>0&&e!==null&&e>=0&&e<=d;
  if(!valid){
@@ -133,77 +151,69 @@ function hmTiming(){
   return;
  }
  hmEl('progress').style.width=(valid?100*e/d:0)+'%';
- hmEl('times').textContent=(valid?hmClock(e):'--:--')+' / '+(d>0?hmClock(d):'--:--');
+ var label=hmClock(e)+' / '+hmClock(d);if(hmEl('times').textContent!==label)hmEl('times').textContent=label;
 }
 setTimeout(function(){if(!receivedMusic)mainUpdate('music');},2400);
 setInterval(function(){
  var t=hmClean(window.title),a=hmClean(window.artist);
  if((t?t+'|'+a:'')!==artKey && (receivedMusic||t))mainUpdate('music');
  else hmTiming();
-},1000);
+},200);
 if(!hmOn(window.enableControls))hmEl('buttons').style.display='none';
 var hmClear;
 
+var hmHost='127.0.0.1',hmCounter=0;
 function hmPress(id,command){
- var b=hmEl(id),until=0,fade;
- function fire(legacy){
-  if(!hmOn(window.enableControls))return;
+ var b=hmEl(id),last=-1000,touched=-1000,fade;
+ function trigger(){
+  var now=Date.now();
+  if(now-last<160||!hmOn(window.enableControls))return;
+  last=now;
   var out=hmEl('hmDebug');
-  clearTimeout(fade);clearTimeout(hmClear);
-  b.className='pressed';
-  fade=setTimeout(function(){b.className='';},340);
+  clearTimeout(fade);b.className='pressed';
+  fade=setTimeout(function(){b.className='';},130);
   function message(v){
-   out.textContent=v;out.style.display='block';clearTimeout(hmClear);
-   hmClear=setTimeout(function(){hmClear=null;out.textContent=timingStatus||'Remote 1.0.9';},4000);
+   out.textContent=v;clearTimeout(hmClear);
+   hmClear=setTimeout(function(){hmClear=null;out.textContent=timingStatus||'Remote 1.0.10';},1500);
   }
   if(!/^[0-9a-f]{32}$/.test(window.hmKey||'')){message('Thiếu khóa');return;}
-  var before=seq;
-  var nonce=Date.now(),ticket={};
+  var before=seq,nonce=String(now)+String(++hmCounter%1000),ticket={images:[]},done=false;
   b.pending=ticket;
-  function imageRequest(host,act,done){
+  hmTapState(command,now);
+  function finish(w,host){
+   if(done||b.pending!==ticket)return;
+   done=true;b.pending=null;
+   if(w)hmHost=host;
+   if(w!==1&&hmIntent&&hmIntent.t===now){hmIntent=null;hmTiming();}
+   message(w===1?'Đã gửi ✓':w===2?'C2':'C1');
+   if(w===1&&command!=='playpause'&&before===seq&&artOn&&artKey)hmCover(artKey,true);
+  }
+  function send(host,retry){
+   if(done||b.pending!==ticket)return;
    var img=new Image(),settled=false;
-   ticket.img=img;
-   function finish(w){if(settled||b.pending!==ticket)return;settled=true;done(w);}
-   img.onload=function(){finish(img.naturalWidth||1);};
-   img.onerror=function(){finish(0);};
-   setTimeout(function(){finish(0);},1600);
-   img.src='http://'+host+':49273/'+window.hmKey+'/'+act+'?t='+nonce;
+   ticket.images.push(img);
+   img.onload=function(){finish(img.naturalWidth||1,host);};
+   function fallback(){
+    if(settled||done||b.pending!==ticket)return;
+    settled=true;
+    if(!retry)send(host==='localhost'?'127.0.0.1':'localhost',true);
+   }
+   img.onerror=fallback;
+   if(!retry)setTimeout(fallback,450);
+   img.src='http://'+host+':49273/'+window.hmKey+'/'+command+'?t='+nonce;
   }
-  function send(host){
-   imageRequest(host,command,function(w){
-    b.pending=null;
-    message(w===1?'Đã gửi ✓':w===2?'C2':'C3');
-    if(w===1&&command!=='playpause'&&before===seq&&artOn&&artKey)hmCover(artKey,true);
-    if(w===1)setTimeout(function(){hmPollAt=0;hmTiming();},500);
-   });
-  }
-  message('Đang gửi…');
-  imageRequest('127.0.0.1','ready',function(w){
-   if(w){send('127.0.0.1');return;}
-   imageRequest('localhost','ready',function(w2){
-    if(w2)send('localhost');else{b.pending=null;message('C1');}
-   });
-  });
+  send(hmHost,false);
+  setTimeout(function(){finish(0,'');},2200);
  }
- function trigger(){
-  if(Date.now()<until)return;
-  until=Date.now()+380;
-  fire(false);
- }
- b.onclick=trigger;
+ b.onclick=function(){if(Date.now()-touched>800)trigger();};
  b.onkeydown=function(e){if(e.keyCode===13||e.keyCode===32){e.preventDefault();trigger();}};
  b.addEventListener('touchstart',function(e){
   if(e.touches.length!==1)return;
-  e.preventDefault();
-  e.stopPropagation();
-  trigger();
-  until=Date.now()+800;
+  e.preventDefault();e.stopPropagation();touched=Date.now();trigger();
  },false);
- b.addEventListener('touchend',function(e){
-  e.preventDefault();until=Date.now()+800;
- },false);
- b.addEventListener('touchcancel',function(){until=Date.now()+800;},false);
+ b.addEventListener('touchend',function(e){e.preventDefault();touched=Date.now();},false);
+ b.addEventListener('touchcancel',function(){touched=Date.now();},false);
 }
-hmEl('hmDebug').textContent=/^[0-9a-f]{32}$/.test(window.hmKey||'')?'Remote 1.0.9':'Thiếu khóa';
+hmEl('hmDebug').textContent=/^[0-9a-f]{32}$/.test(window.hmKey||'')?'Remote 1.0.10':'Thiếu khóa';
 hmPress('previous','prevtrack');hmPress('play','playpause');hmPress('next','nexttrack');
 </script></body></html>

@@ -26,7 +26,8 @@ static void timingReply(int fd,int bar,double elapsed,double length,double rate)
  static int wasEmpty=0; if(length<=0&&wasEmpty)return;
  char tmp[]=".clock.XXXXXX";
  int out=mkstemp(tmp);if(out<0)return;
- int n=snprintf(buf,sizeof(buf),"window.hmClockData=[%ld,%.3f,%.3f,%.3f];",(long)time(NULL),elapsed,length,rate);
+ struct timeval stamp;gettimeofday(&stamp,NULL);
+ int n=snprintf(buf,sizeof(buf),"window.hmClockData=[%ld.%03ld,%.3f,%.3f,%.3f];",(long)stamp.tv_sec,(long)(stamp.tv_usec/1000),elapsed,length,rate);
  int ok=n>0&&n<(int)sizeof(buf)&&write(out,buf,n)==n;
  if(close(out)||!ok||rename(tmp,"clock.js"))unlink(tmp);else wasEmpty=(length<=0);
 }
@@ -44,7 +45,7 @@ static void readTime(int fd,int bar){
  timingReply(fd,bar,43,205,1);
 #else
  if(!getInfo){timingReply(fd,bar,0,0,0);return;}
- static volatile int busy; if(!__sync_bool_compare_and_swap(&busy,0,1)){timingReply(fd,bar,0,0,0);return;}
+ static volatile int busy; if(!__sync_bool_compare_and_swap(&busy,0,1))return;
  
  getInfo(dispatch_get_main_queue(),^(CFDictionaryRef info){
   double e=-1,d=0,r=0;
@@ -65,6 +66,16 @@ static void readTime(int fd,int bar){
 
 
 #ifndef SIM
+static void refresh(CFNotificationCenterRef center,void *observer,CFStringRef name,const void *object,CFDictionaryRef info){
+ static unsigned generation;
+ unsigned current=++generation;
+ dispatch_after(dispatch_time(DISPATCH_TIME_NOW,180*NSEC_PER_MSEC),dispatch_get_main_queue(),^{
+  if(current==generation)readTime(0,0);
+ });
+ dispatch_after(dispatch_time(DISPATCH_TIME_NOW,850*NSEC_PER_MSEC),dispatch_get_main_queue(),^{
+  if(current==generation)readTime(0,0);
+ });
+}
 static void noop(CFRunLoopTimerRef timer,void *unused){}
 static void tick(void *unused){
  readTime(0,0);
@@ -83,6 +94,9 @@ int main(int argc,char **argv){
  void *lib=dlopen("/System/Library/PrivateFrameworks/MediaRemote.framework/MediaRemote",RTLD_LAZY);
  if(!lib)return 5;
  getInfo=dlsym(lib,"MRMediaRemoteGetNowPlayingInfo");
+ static int observer;
+ CFNotificationCenterAddObserver(CFNotificationCenterGetDarwinNotifyCenter(),&observer,refresh,
+  CFSTR("com.ryuuranger.harrymediaremote.refresh"),NULL,CFNotificationSuspensionBehaviorDeliverImmediately);
  dispatch_async_f(dispatch_get_main_queue(),NULL,tick);
  CFRunLoopTimerContext ctx={0};
  CFRunLoopTimerRef timer=CFRunLoopTimerCreate(NULL,CFAbsoluteTimeGetCurrent()+3600,3600,0,0,noop,&ctx);

@@ -36,8 +36,20 @@ static void serve(int fd){
  }
  int cmd=!strcmp(act,"nexttrack")?4:!strcmp(act,"prevtrack")?5:!strcmp(act,"playpause")?2:-1;
  if(cmd<0&&strcmp(act,"ready"))return;
- static char last[32];static int ok;
- if(cmd>=0&&strcmp(last,nonce)){strcpy(last,nonce);ok=sendCommand(cmd,NULL);}
+ int ok=1;
+ if(cmd>=0){
+  // Both loopback routes use the same request ID on retry.
+  static char recent[16][32];static int result[16];static unsigned pos;
+  int i;for(i=0;i<16;i++)if(!strcmp(recent[i],nonce))break;
+  if(i<16)ok=result[i];
+  else{
+   i=pos++%16;strcpy(recent[i],nonce);ok=result[i]=sendCommand(cmd,NULL);
+#ifndef SIM
+   if(ok)CFNotificationCenterPostNotification(CFNotificationCenterGetDarwinNotifyCenter(),
+    CFSTR("com.ryuuranger.harrymediaremote.refresh"),NULL,NULL,true);
+#endif
+  }
+ }
  static const char reply[]="HTTP/1.1 200 OK\r\nContent-Type: image/gif\r\nCache-Control: no-store\r\nConnection: close\r\n\r\nGIF89a\1\0\1\0\200\0\0\0\0\0\377\377\377!\371\4\1\0\0\0\0,\0\0\0\0\1\0\1\0\0\2\2D\1\0;";
  static const char fail[]="HTTP/1.1 503 Unavailable\r\nConnection: close\r\nContent-Length: 0\r\n\r\n";
  if(ok||cmd<0)write(fd,reply,sizeof(reply)-1);

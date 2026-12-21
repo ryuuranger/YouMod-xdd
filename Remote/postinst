@@ -2,7 +2,7 @@
 set -eu
 dir=/usr/libexec/harry-remote
 widget='/var/mobile/Library/LockHTML/Harry Media Remote'
-label=com.ryuuranger.harrymediaremote.session107
+label=com.ryuuranger.harrymediaremote.session109
 plist="/Library/LaunchDaemons/$label.plist"
 launchctl remove "$label" >/dev/null 2>&1 || true
 launchctl remove "$label.timing" >/dev/null 2>&1 || true
@@ -16,6 +16,10 @@ trap 'exit 1' HUP INT TERM
 printf "var hmKey='%s';\n" "$key" > "$tmp"
 chown mobile:mobile "$tmp"
 mv -f "$tmp" "$widget/key.js"
+if mkdir -m 700 "$widget/session" 2>/dev/null; then
+ chown -h mobile:mobile "$widget/session"
+fi
+[ -d "$widget/session" ] && [ ! -L "$widget/session" ] || exit 1
 umask 022
 mkdir -p /Library/LaunchDaemons
 rm -f "$plist"
@@ -47,21 +51,14 @@ if printf '%s\n' "$job" | grep -Eq '"?PID"?[[:space:]]*=[[:space:]]*[1-9][0-9]*'
 else
  echo "Timing: NOT VERIFIED"
 fi
-flags=""
-for part in control timing; do
- if "$dir/$part" "$widget/key.js" --check; then
-  flags="${flags}+"
-  echo "$part HTTP OK"
- else
-  rc=$?
-  flags="${flags}-$rc"
-  echo "$part HTTP ERROR $rc"
- fi
-done
-
-umask 077
-tmp=$(mktemp "$widget/.key.XXXXXX")
-printf "var hmKey='%s',hmHealth='%s';\n" "$key" "$flags" > "$tmp"
-chown mobile:mobile "$tmp"
-mv -f "$tmp" "$widget/key.js"
+if "$dir/control" "$widget/key.js" --check; then
+ echo "control HTTP OK"
+else
+ echo "control HTTP ERROR $?"
+fi
+if [ -s "$widget/session/clock.js" ]; then
+ echo "timing FILE OK"
+else
+ echo "timing FILE waiting"
+fi
 exit 0

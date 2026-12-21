@@ -10,7 +10,7 @@ body { margin:0; background:transparent; color:white; font-family:Helvetica,Aria
 #buttons span *{pointer-events:none}
 #buttons span.pressed,#buttons span:active{background:rgba(255,255,255,.42)}
 #panel #hmDebug{display:block;left:auto;right:12px;bottom:7px;font-size:12px;z-index:8;pointer-events:none}
-#timebar{margin-top:6px;line-height:14px}#rail{border-radius:3px;overflow:hidden}#progress{border-radius:3px}#buttons{top:77px}#panel #hmDebug{font-size:10px;bottom:5px}</style></head><body><div id="panel"><div id="cover">&#9835;</div><div id="info"><h2 id="song">Âm nhạc</h2><p id="performer">Đang tải thông tin bài hát…</p><div id="timebar"><div id="rail"><div id="progress"></div></div><span id="times"></span></div><div id="buttons"><span role="button" tabindex="0" id="previous"><svg width="28" height="28" viewBox="0 0 24 24" style="margin:0 19px;vertical-align:middle"><path fill="white" d="M4 4h3v16H4z M20 4L7 12l13 8z"/></svg></span><span role="button" tabindex="0" id="play"><svg width="30" height="30" viewBox="0 0 24 24" style="margin:0 19px;vertical-align:middle"><path id="playIcon" fill="white" d="M7 3l15 9-15 9z"/></svg></span><span role="button" tabindex="0" id="next"><svg width="28" height="28" viewBox="0 0 24 24" style="margin:0 19px;vertical-align:middle"><path fill="white" d="M17 4h3v16h-3z M4 4l13 8-13 8z"/></svg></span></div></div><div id="hmDebug">Remote 1.0.8</div></div><script src="key.js?v=108"></script><script src="config.js"></script><script>
+#timebar{margin-top:6px;line-height:14px}#rail{border-radius:3px;overflow:hidden}#progress{border-radius:3px}#buttons{top:77px}#panel #hmDebug{font-size:10px;bottom:5px}</style></head><body><div id="panel"><div id="cover">&#9835;</div><div id="info"><h2 id="song">Âm nhạc</h2><p id="performer">Đang tải thông tin bài hát…</p><div id="timebar"><div id="rail"><div id="progress"></div></div><span id="times"></span></div><div id="buttons"><span role="button" tabindex="0" id="previous"><svg width="28" height="28" viewBox="0 0 24 24" style="margin:0 19px;vertical-align:middle"><path fill="white" d="M4 4h3v16H4z M20 4L7 12l13 8z"/></svg></span><span role="button" tabindex="0" id="play"><svg width="30" height="30" viewBox="0 0 24 24" style="margin:0 19px;vertical-align:middle"><path id="playIcon" fill="white" d="M7 3l15 9-15 9z"/></svg></span><span role="button" tabindex="0" id="next"><svg width="28" height="28" viewBox="0 0 24 24" style="margin:0 19px;vertical-align:middle"><path fill="white" d="M17 4h3v16h-3z M4 4l13 8-13 8z"/></svg></span></div></div><div id="hmDebug">Remote 1.0.9</div></div><script src="key.js?v=109"></script><script src="config.js"></script><script>
 var hmLast='',hmTap='',artOn=hmOn(window.enableArtwork),artKey='',seq=0,delay;
 function hmCover(key,force){
  var same=key===artKey;
@@ -84,51 +84,34 @@ function hmMedia(){
 }
 function hmClock(n){n=Math.floor(n);return Math.floor(n/60)+':'+(n%60<10?'0':'')+n%60;}
 var timingStatus='';
-function hmStatus(s){timingStatus=s;if(!hmClear)hmEl('hmDebug').textContent=s||'Remote 1.0.8';}
+function hmStatus(s){timingStatus=s;if(!hmClear)hmEl('hmDebug').textContent=s||'Remote 1.0.9';}
 var hmSample=null,hmPollAt=0,hmTrack='',hmPending=null;
-var useBar=false,barSample=null;
-function hmBar(track){
- var img=new Image();
- hmPending=img;
- function finish(w){
-  if(hmPending!==img)return;
+var changedAt=0;
+function hmPoll(){
+ if(hmPending||Date.now()<hmPollAt)return;
+ var track=artKey,node=document.createElement('script');
+ hmPending=node;hmPollAt=Date.now()+3000;
+ window.hmClockData=null;
+ function end(ok){
+  if(node.parentNode)node.parentNode.removeChild(node);
+  if(hmPending!==node||track!==artKey)return;
   hmPending=null;
-  if(track!==artKey)return;
-  if(w>=2&&w<=1002){barSample={pct:(w-2)/10,t:Date.now()};hmStatus('');}
-  else hmStatus(w===1?'T2':'T1 '+(window.hmHealth||'?'));
+  var v=window.hmClockData,now=Date.now();
+  if(!ok||!v)hmStatus('F1');
+  else if(v[2]>0&&Math.abs(now-v[0]*1000)>12000)hmStatus('F2');
+  else if(v[2]<=0||v[1]<0||v[1]>v[2]){hmStatus('F3');hmSample=null;}
+  else if(v[0]*1000+1000>=changedAt){
+   hmSample={d:v[2],e:v[1],r:v[3],t:v[0]*1000};hmStatus('');
+  }
   hmTiming();
  }
- img.onload=function(){finish(img.naturalWidth);};
- img.onerror=function(){finish(0);};
- setTimeout(function(){finish(0);},3000);
- img.src='http://127.0.0.1:49374/'+window.hmKey+'/bar?t='+Date.now();
-}
-function hmPoll(){
- if(hmPending||Date.now()<hmPollAt||!window.hmKey)return;
- var track=artKey,req;
- if(useBar){hmPollAt=Date.now()+4000;hmBar(track);return;}
- try{req=new XMLHttpRequest();}catch(err){useBar=true;hmPoll();return;}
- hmPending=req;hmPollAt=Date.now()+4000;
- function done(){
-  if(hmPending!==req)return;
-  hmPending=null;
-  if(artKey!==track)return;
-  try{
-   if(req.status!==200)throw Error('http');
-   var v=JSON.parse(req.responseText);
-   if(v.length>0&&v.elapsed>=0&&v.elapsed<=v.length){
-    hmStatus('');hmSample={d:v.length,e:v.elapsed,r:v.rate||0,t:Date.now()};
-   }else {hmSample=null;hmStatus('T2');}
-   hmTiming();
-  }catch(err){useBar=true;hmPollAt=Date.now()+4000;hmBar(track);}
- }
- try{
-  req.open('GET','http://127.0.0.1:49374/'+window.hmKey+'/timing?t='+Date.now(),true);
-  req.timeout=2800;req.onload=done;req.onerror=done;req.ontimeout=done;req.send();
- }catch(err){hmPending=null;useBar=true;hmBar(track);}
+ node.onload=function(){end(true);};node.onerror=function(){end(false);};
+ node.src='session/clock.js?v='+Date.now();
+ setTimeout(function(){end(false);},2000);
+ document.head.appendChild(node);
 }
 function hmTiming(){
- if(hmTrack!==artKey){hmTrack=artKey;hmSample=null;barSample=null;hmPollAt=0;hmPending=null;}
+ if(hmTrack!==artKey){changedAt=hmTrack?Date.now():0;hmTrack=artKey;hmSample=null;hmPollAt=0;hmPending=null;}
  var visible=hmOn(window.enableProgress)&&!!artKey;
  hmEl('timebar').style.display=visible?'block':'none';
  hmEl('buttons').style.marginTop=visible?'0px':'20px';
@@ -146,9 +129,7 @@ function hmTiming(){
  }
  var valid=d>0&&e!==null&&e>=0&&e<=d;
  if(!valid){
-  var fresh=barSample&&Date.now()-barSample.t<10000;
-  hmEl('progress').style.width=(fresh?barSample.pct:0)+'%';
-  hmEl('times').textContent=fresh?Math.round(barSample.pct)+'%':'';
+  hmEl('progress').style.width='0%';hmEl('times').textContent='';
   return;
  }
  hmEl('progress').style.width=(valid?100*e/d:0)+'%';
@@ -173,23 +154,36 @@ function hmPress(id,command){
   fade=setTimeout(function(){b.className='';},340);
   function message(v){
    out.textContent=v;out.style.display='block';clearTimeout(hmClear);
-   hmClear=setTimeout(function(){hmClear=null;out.textContent=timingStatus||'Remote 1.0.8';},4000);
+   hmClear=setTimeout(function(){hmClear=null;out.textContent=timingStatus||'Remote 1.0.9';},4000);
   }
   if(!/^[0-9a-f]{32}$/.test(window.hmKey||'')){message('Thiếu khóa');return;}
   var before=seq;
-  var img=new Image(),finished=false;
-  b.pending=img;
-  function finish(ok){
-   if(finished||b.pending!==img)return;
-   finished=true;b.pending=null;
-   message(ok?'Đã gửi ✓':'Lỗi '+(window.hmHealth||'?'));
-   if(ok&&command!=='playpause'&&before===seq&&artOn&&artKey)hmCover(artKey,true);
-   if(ok)setTimeout(function(){hmPollAt=0;hmTiming();},400);
+  var nonce=Date.now(),ticket={};
+  b.pending=ticket;
+  function imageRequest(host,act,done){
+   var img=new Image(),settled=false;
+   ticket.img=img;
+   function finish(w){if(settled||b.pending!==ticket)return;settled=true;done(w);}
+   img.onload=function(){finish(img.naturalWidth||1);};
+   img.onerror=function(){finish(0);};
+   setTimeout(function(){finish(0);},1600);
+   img.src='http://'+host+':49273/'+window.hmKey+'/'+act+'?t='+nonce;
   }
-  img.onload=function(){finish(true);};img.onerror=function(){finish(false);};
+  function send(host){
+   imageRequest(host,command,function(w){
+    b.pending=null;
+    message(w===1?'Đã gửi ✓':w===2?'C2':'C3');
+    if(w===1&&command!=='playpause'&&before===seq&&artOn&&artKey)hmCover(artKey,true);
+    if(w===1)setTimeout(function(){hmPollAt=0;hmTiming();},500);
+   });
+  }
   message('Đang gửi…');
-  setTimeout(function(){finish(false);},2500);
-  img.src='http://127.0.0.1:49373/'+window.hmKey+'/'+command+'?t='+Date.now();
+  imageRequest('127.0.0.1','ready',function(w){
+   if(w){send('127.0.0.1');return;}
+   imageRequest('localhost','ready',function(w2){
+    if(w2)send('localhost');else{b.pending=null;message('C1');}
+   });
+  });
  }
  function trigger(){
   if(Date.now()<until)return;
@@ -210,6 +204,6 @@ function hmPress(id,command){
  },false);
  b.addEventListener('touchcancel',function(){until=Date.now()+800;},false);
 }
-hmEl('hmDebug').textContent=/^[0-9a-f]{32}$/.test(window.hmKey||'')?'Remote 1.0.8':'Thiếu khóa';
+hmEl('hmDebug').textContent=/^[0-9a-f]{32}$/.test(window.hmKey||'')?'Remote 1.0.9':'Thiếu khóa';
 hmPress('previous','prevtrack');hmPress('play','playpause');hmPress('next','nexttrack');
 </script></body></html>

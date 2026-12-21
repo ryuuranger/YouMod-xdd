@@ -28,18 +28,20 @@ static void serve(int fd){
  }
  char token[33]={0},act[16]={0},nonce[32]={0},version[10]={0};
  if(sscanf(b,"GET /%32[0-9a-f]/%15[a-z]?t=%31[0-9] %9s",token,act,nonce,version)!=4||
-    strcmp(token,key)||strncmp(version,"HTTP/1.",7)||!strcasestr(b,"\r\nHost: 127.0.0.1:49373\r\n"))return;
+    strcmp(token,key)||strncmp(version,"HTTP/1.",7)||
+    (!strcasestr(b,"\r\nHost: 127.0.0.1:49273\r\n")&&!strcasestr(b,"\r\nHost: localhost:49273\r\n")))return;
  if(!strcmp(act,"ping")){
   const char msg[]="HTTP/1.1 204 No Content\r\nConnection: close\r\n\r\n";
   write(fd,msg,sizeof(msg)-1);return;
  }
  int cmd=!strcmp(act,"nexttrack")?4:!strcmp(act,"prevtrack")?5:!strcmp(act,"playpause")?2:-1;
- if(cmd<0)return;
+ if(cmd<0&&strcmp(act,"ready"))return;
  static char last[32];static int ok;
- if(strcmp(last,nonce)){strcpy(last,nonce);ok=sendCommand(cmd,NULL);}
+ if(cmd>=0&&strcmp(last,nonce)){strcpy(last,nonce);ok=sendCommand(cmd,NULL);}
  static const char reply[]="HTTP/1.1 200 OK\r\nContent-Type: image/gif\r\nCache-Control: no-store\r\nConnection: close\r\n\r\nGIF89a\1\0\1\0\200\0\0\0\0\0\377\377\377!\371\4\1\0\0\0\0,\0\0\0\0\1\0\1\0\0\2\2D\1\0;";
  static const char fail[]="HTTP/1.1 503 Unavailable\r\nConnection: close\r\nContent-Length: 0\r\n\r\n";
- if(ok)write(fd,reply,sizeof(reply)-1);else write(fd,fail,sizeof(fail)-1);
+ if(ok||cmd<0)write(fd,reply,sizeof(reply)-1);
+ else {char err[sizeof(reply)];memcpy(err,reply,sizeof(reply));char *gif=strstr(err,"GIF89a");gif[6]=2;write(fd,err,sizeof(err)-1);}
 }
 int main(int argc,char **argv){
  if(argc==2&&!strcmp(argv[1],"--key")){
@@ -54,10 +56,10 @@ int main(int argc,char **argv){
  if(count!=1||strlen(key)!=32)return 3;
  if(probe){
   int fd=socket(AF_INET,SOCK_STREAM,0);
-  struct sockaddr_in addr={0};addr.sin_family=AF_INET;addr.sin_port=htons(49373);addr.sin_addr.s_addr=htonl(INADDR_LOOPBACK);
+  struct sockaddr_in addr={0};addr.sin_family=AF_INET;addr.sin_port=htons(49273);addr.sin_addr.s_addr=htonl(INADDR_LOOPBACK);
   struct timeval limit={2,0};setsockopt(fd,SOL_SOCKET,SO_RCVTIMEO,&limit,sizeof(limit));
   if(connect(fd,(struct sockaddr*)&addr,sizeof(addr)))return 10;
-  char buf[256];int n=snprintf(buf,sizeof(buf),"GET /%s/ping?t=1 HTTP/1.1\r\nHost: 127.0.0.1:49373\r\n\r\n",key);
+  char buf[256];int n=snprintf(buf,sizeof(buf),"GET /%s/ping?t=1 HTTP/1.1\r\nHost: 127.0.0.1:49273\r\n\r\n",key);
   if(write(fd,buf,n)!=n)return 11;
   return recv(fd,buf,12,MSG_WAITALL)==12&&!memcmp(buf,"HTTP/1.1 204",12)?0:12;
  }
@@ -71,7 +73,7 @@ int main(int argc,char **argv){
  signal(SIGPIPE,SIG_IGN);
  int s=socket(AF_INET,SOCK_STREAM,0),yes=1;if(s<0)return 7;
  setsockopt(s,SOL_SOCKET,SO_REUSEADDR,&yes,sizeof(yes));
- struct sockaddr_in a={0};a.sin_family=AF_INET;a.sin_port=htons(49373);a.sin_addr.s_addr=htonl(INADDR_LOOPBACK);
+ struct sockaddr_in a={0};a.sin_family=AF_INET;a.sin_port=htons(49273);a.sin_addr.s_addr=htonl(INADDR_LOOPBACK);
  if(bind(s,(struct sockaddr*)&a,sizeof(a))||listen(s,4))return 8;
  for(;;){int fd=accept(s,NULL,NULL);if(fd<0){if(errno==EINTR||errno==ECONNABORTED)continue;break;}serve(fd);close(fd);}
  return 0;

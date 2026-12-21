@@ -2,11 +2,11 @@
 set -eu
 dir=/usr/libexec/harry-remote
 widget='/var/mobile/Library/LockHTML/Harry Media Remote'
-label=com.ryuuranger.harrymediaremote
+label=com.ryuuranger.harrymediaremote.session107
 plist="/Library/LaunchDaemons/$label.plist"
 launchctl remove "$label" >/dev/null 2>&1 || true
 launchctl remove "$label.timing" >/dev/null 2>&1 || true
-sleep 1
+sleep 2
 key=$("$dir/control" --key)
 [ "${#key}" = 32 ]
 umask 077
@@ -48,3 +48,20 @@ else
  echo "Timing: NOT VERIFIED"
 fi
 exit 0
+flags=""
+for part in control timing; do
+ if "$dir/$part" "$widget/key.js" --check; then
+  flags="${flags}+"
+  echo "$part HTTP OK"
+ else
+  rc=$?
+  flags="${flags}-$rc"
+  echo "$part HTTP ERROR $rc"
+ fi
+done
+
+umask 077
+tmp=$(mktemp "$widget/.key.XXXXXX")
+printf "var hmKey='%s',hmHealth='%s';\n" "$key" "$flags" > "$tmp"
+chown mobile:mobile "$tmp"
+mv -f "$tmp" "$widget/key.js"

@@ -4,13 +4,13 @@ body { margin:0; background:transparent; color:white; font-family:Helvetica,Aria
 #panel { position:absolute; bottom:0px; left:50%; margin-left:-260px; width:520px; height:154px; border-radius:24px; background:rgba(25,35,48,.27); box-shadow:0 4px 14px rgba(0,0,0,.15); border:1px solid rgba(255,255,255,.3); }
 #cover { position:absolute; left:20px; top:20px; width:112px; height:112px; background:rgba(255,255,255,.12); border-radius:13px; text-align:center; line-height:112px; font-size:42px; }
 #info { position:absolute; left:152px; top:24px; right:20px; } h2 { font-size:22px; font-weight:700; margin:0 0 6px; overflow:hidden; white-space:nowrap; text-overflow:ellipsis; } p { margin:0; font-size:15px; opacity:.95; overflow:hidden; white-space:nowrap; text-overflow:ellipsis; } #buttons { font-size:25px; margin-top:20px; text-align:center; letter-spacing:0; }
-#cover{overflow:hidden}#cover{background-size:cover;background-position:center;background-repeat:no-repeat}#cover.has-art{color:transparent}#hmDebug{display:none;position:absolute;bottom:2px;left:4px;right:4px;font-size:10px;white-space:normal;word-break:break-all}#timebar{display:none;margin-top:8px;font-size:11px;line-height:15px;text-align:right}#progress{width:0}#buttons svg{cursor:pointer;padding:6px;margin:0 13px!important}#info{top:16px}#rail{height:3px;background:rgba(255,255,255,.3)}#progress{height:3px;background:white;width:0} .moving{display:inline-block;white-space:nowrap;-webkit-animation:hmScroll 14s linear infinite}@-webkit-keyframes hmScroll{0%,12%{-webkit-transform:translateX(0)}88%,100%{-webkit-transform:translateX(-50%)}}#buttons{position:absolute;top:80px;left:0;right:0;height:48px;margin:0!important;z-index:4;white-space:nowrap}
-#buttons button{display:inline-block;background:transparent;color:white;width:68px;height:48px;vertical-align:top;-webkit-appearance:none;padding:0;border:0;border-radius:14px;cursor:pointer;-webkit-user-select:none;-webkit-touch-callout:none}
-#buttons button svg{margin:0!important;padding:0!important;vertical-align:middle;pointer-events:none}
-#buttons button *{pointer-events:none}
-#buttons button.pressed,#buttons button:active{background:rgba(255,255,255,.42)}
-#panel #hmDebug{left:auto;right:12px;bottom:9px;font-size:11px;pointer-events:none}
-</style></head><body><div id="panel"><div id="cover">&#9835;</div><div id="info"><h2 id="song">Âm nhạc</h2><p id="performer">Đang tải thông tin bài hát…</p><div id="timebar"><div id="rail"><div id="progress"></div></div><span id="times"></span></div><div id="buttons"><button type="button" id="previous"><svg width="28" height="28" viewBox="0 0 24 24" style="margin:0 19px;vertical-align:middle"><path fill="white" d="M4 4h3v16H4z M20 4L7 12l13 8z"/></svg></button><button type="button" id="play"><svg width="30" height="30" viewBox="0 0 24 24" style="margin:0 19px;vertical-align:middle"><path id="playIcon" fill="white" d="M7 3l15 9-15 9z"/></svg></button><button type="button" id="next"><svg width="28" height="28" viewBox="0 0 24 24" style="margin:0 19px;vertical-align:middle"><path fill="white" d="M17 4h3v16h-3z M4 4l13 8-13 8z"/></svg></button></div></div><div id="hmDebug"></div></div><script src="key.js"></script><script src="config.js"></script><script>
+#cover{overflow:hidden}#cover{background-size:cover;background-position:center;background-repeat:no-repeat}#cover.has-art{color:transparent}#hmDebug{display:none;position:absolute;bottom:2px;left:4px;right:4px;font-size:10px;white-space:normal;word-break:break-all}#timebar{display:none;margin-top:8px;font-size:11px;line-height:15px;text-align:right}#progress{width:0}#buttons svg{cursor:pointer;padding:6px;margin:0 13px!important}#info{top:16px}#rail{height:3px;background:rgba(255,255,255,.3)}#progress{height:3px;background:white;width:0} .moving{display:inline-block;white-space:nowrap;-webkit-animation:hmScroll 14s linear infinite}@-webkit-keyframes hmScroll{0%,12%{-webkit-transform:translateX(0)}88%,100%{-webkit-transform:translateX(-50%)}}#buttons{position:absolute;top:72px;left:0;right:0;height:48px;margin:0!important;z-index:4;white-space:nowrap}
+#buttons span{display:inline-block;background:transparent;color:white;width:84px;height:52px;line-height:52px;text-align:center;vertical-align:top;-webkit-appearance:none;padding:0;border:0;border-radius:14px;cursor:pointer;-webkit-user-select:none;-webkit-touch-callout:none}
+#buttons span svg{margin:0!important;padding:0!important;vertical-align:middle;pointer-events:none}
+#buttons span *{pointer-events:none}
+#buttons span.pressed,#buttons span:active{background:rgba(255,255,255,.42)}
+#panel #hmDebug{display:block;left:auto;right:12px;bottom:7px;font-size:12px;z-index:8;pointer-events:none}
+#timebar{margin-top:6px;line-height:14px}#rail{border-radius:3px;overflow:hidden}#progress{border-radius:3px}#buttons{top:77px}#panel #hmDebug{font-size:10px;bottom:5px}</style></head><body><div id="panel"><div id="cover">&#9835;</div><div id="info"><h2 id="song">Âm nhạc</h2><p id="performer">Đang tải thông tin bài hát…</p><div id="timebar"><div id="rail"><div id="progress"></div></div><span id="times"></span></div><div id="buttons"><span role="button" tabindex="0" id="previous"><svg width="28" height="28" viewBox="0 0 24 24" style="margin:0 19px;vertical-align:middle"><path fill="white" d="M4 4h3v16H4z M20 4L7 12l13 8z"/></svg></span><span role="button" tabindex="0" id="play"><svg width="30" height="30" viewBox="0 0 24 24" style="margin:0 19px;vertical-align:middle"><path id="playIcon" fill="white" d="M7 3l15 9-15 9z"/></svg></span><span role="button" tabindex="0" id="next"><svg width="28" height="28" viewBox="0 0 24 24" style="margin:0 19px;vertical-align:middle"><path fill="white" d="M17 4h3v16h-3z M4 4l13 8-13 8z"/></svg></span></div></div><div id="hmDebug">Remote 1.0.4</div></div><script src="key.js"></script><script src="config.js"></script><script>
 var hmLast='',hmTap='',artOn=hmOn(window.enableArtwork),artKey='',seq=0,delay;
 function hmCover(key){
  artKey=key;
@@ -32,7 +32,7 @@ function hmCover(key){
   pic.src='cover.png?v='+Date.now()+'-'+id;
  },650);
 }
-hmEl('cover').onclick=function(){artOn=!artOn;hmCover(artKey);};
+hmEl('cover').onclick=function(){hmEl('hmDebug').textContent='Đã chạm ảnh';artOn=!artOn;hmCover(artKey);};
 hmEl('cover').style.cursor='pointer';
 function hmEl(id){return document.getElementById(id);}
 function hmOn(v){return v===true||v===1||v==='true'||v==='1';}
@@ -79,7 +79,31 @@ function hmMedia(){
  try{return window.api && window.api.media;}catch(err){return null;}
 }
 function hmClock(n){n=Math.floor(n);return Math.floor(n/60)+':'+(n%60<10?'0':'')+n%60;}
+var hmSample=null,hmPollAt=0,hmTrack='',hmPending=null;
+function hmPoll(){
+ if(hmPending||Date.now()<hmPollAt||!window.hmKey||document.hidden)return;
+ var track=artKey,req=new XMLHttpRequest();
+ hmPending=req;hmPollAt=Date.now()+4000;
+ function done(){
+  if(hmPending!==req)return;
+  hmPending=null;
+  if(artKey!==track)return;
+  try{
+   if(req.status!==200)return;
+   var v=JSON.parse(req.responseText);
+   if(v.length>0&&v.elapsed>=0&&v.elapsed<=v.length){
+    hmSample={d:v.length,e:v.elapsed,r:v.rate||0,t:Date.now()};
+   }else hmSample=null;
+   hmTiming();
+  }catch(err){}
+ }
+ try{
+  req.open('GET','http://127.0.0.1:49273/'+window.hmKey+'/timing?t='+Date.now(),true);
+  req.timeout=2800;req.onload=done;req.onerror=done;req.ontimeout=done;req.send();
+ }catch(err){hmPending=null;}
+}
 function hmTiming(){
+ if(hmTrack!==artKey){hmTrack=artKey;hmSample=null;hmPollAt=0;hmPending=null;}
  var visible=hmOn(window.enableProgress)&&!!artKey;
  hmEl('timebar').style.display=visible?'block':'none';
  hmEl('buttons').style.marginTop=visible?'0px':'20px';
@@ -91,6 +115,10 @@ function hmTiming(){
    d=hmSeconds(np.length);e=hmSeconds(np.elapsed);
   }
  }catch(err){}
+ hmPoll();
+ if(hmSample&&Date.now()-hmSample.t<10000){
+  d=hmSample.d;e=Math.min(d,hmSample.e+Math.max(0,Date.now()-hmSample.t)*hmSample.r/1000);
+ }
  var valid=d>0&&e!==null&&e>=0&&e<=d;
  if(!valid){hmEl('timebar').style.display='none';return;}
  hmEl('progress').style.width=(valid?100*e/d:0)+'%';
@@ -106,7 +134,7 @@ if(!hmOn(window.enableControls))hmEl('buttons').style.display='none';
 var hmClear;
 
 function hmPress(id,command){
- var b=hmEl(id),start=0,until=0,x,y,cancel=false,fade;
+ var b=hmEl(id),until=0,fade;
  function fire(legacy){
   if(!hmOn(window.enableControls))return;
   var out=hmEl('hmDebug');
@@ -115,7 +143,7 @@ function hmPress(id,command){
   fade=setTimeout(function(){b.className='';},340);
   function message(v){
    out.textContent=v;out.style.display='block';clearTimeout(hmClear);
-   hmClear=setTimeout(function(){out.style.display='none';},2300);
+   hmClear=setTimeout(function(){out.textContent='Remote 1.0.4';},4000);
   }
   if(!/^[0-9a-f]{32}$/.test(window.hmKey||'')){message('Thiếu khóa');return;}
   var img=new Image(),finished=false;
@@ -123,28 +151,33 @@ function hmPress(id,command){
   function finish(ok){
    if(finished||b.pending!==img)return;
    finished=true;b.pending=null;
-   message(ok?'✓':'Lỗi kết nối');
+   message(ok?'Đã gửi ✓':'Lỗi kết nối');
+   if(ok)setTimeout(function(){hmPollAt=0;hmTiming();},400);
   }
   img.onload=function(){finish(true);};img.onerror=function(){finish(false);};
-  message('…');
+  message('Đang gửi…');
   setTimeout(function(){finish(false);},2500);
   img.src='http://127.0.0.1:49273/'+window.hmKey+'/'+command+'?t='+Date.now();
  }
+ function trigger(){
+  if(Date.now()<until)return;
+  until=Date.now()+380;
+  fire(false);
+ }
+ b.onclick=trigger;
+ b.onkeydown=function(e){if(e.keyCode===13||e.keyCode===32){e.preventDefault();trigger();}};
  b.addEventListener('touchstart',function(e){
-  e.preventDefault();cancel=e.touches.length!==1;until=Date.now()+900;
-  if(cancel)return;
-  start=Date.now();x=e.touches[0].clientX;y=e.touches[0].clientY;b.className='pressed';
+  if(e.touches.length!==1)return;
+  e.preventDefault();
+  e.stopPropagation();
+  trigger();
+  until=Date.now()+800;
  },false);
- b.addEventListener('touchmove',function(e){
-  if(!e.touches.length||Math.abs(e.touches[0].clientX-x)>14||Math.abs(e.touches[0].clientY-y)>14){cancel=true;b.className='';}
- },false);
- b.addEventListener('touchcancel',function(){cancel=true;b.className='';},false);
  b.addEventListener('touchend',function(e){
-  e.preventDefault();until=Date.now()+850;
-  if(!cancel&&start)fire(Date.now()-start>=650);
-  start=0;
+  e.preventDefault();until=Date.now()+800;
  },false);
- b.onclick=function(e){if(e)e.preventDefault();if(Date.now()>=until)fire(false);};
+ b.addEventListener('touchcancel',function(){until=Date.now()+800;},false);
 }
+hmEl('hmDebug').textContent=/^[0-9a-f]{32}$/.test(window.hmKey||'')?'Remote 1.0.4':'Thiếu khóa';
 hmPress('previous','prevtrack');hmPress('play','playpause');hmPress('next','nexttrack');
 </script></body></html>

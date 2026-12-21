@@ -2,13 +2,31 @@
 set -eu
 dir=/usr/libexec/harry-remote
 widget='/var/mobile/Library/LockHTML/Harry Media Remote'
-launchctl unload "$dir/remote.plist" >/dev/null 2>&1 || true
+label=com.ryuuranger.harrymediaremote
+plist="/Library/LaunchDaemons/$label.plist"
+launchctl remove "$label" >/dev/null 2>&1 || true
 key=$("$dir/control" --key)
 [ "${#key}" = 32 ]
 umask 077
 tmp=$(mktemp "$widget/.key.XXXXXX")
+trap 'rm -f "$tmp" "$plist"' EXIT
+trap 'exit 1' HUP INT TERM
 printf "var hmKey='%s';\n" "$key" > "$tmp"
 chown mobile:mobile "$tmp"
 mv -f "$tmp" "$widget/key.js"
-launchctl load "$dir/remote.plist" || echo 'Media helper unavailable. Remove Harry Media Remote.'
+mkdir -p /Library/LaunchDaemons
+rm -f "$plist"
+cp "$dir/remote.plist" "$plist"
+chown root:wheel "$plist"
+chmod 644 "$plist"
+launchctl load "$plist" || echo "Remote: launchctl load failed"
+sleep 2
+rm -f "$plist"
+job=$(launchctl list "$label" 2>&1 || true)
+if printf '%s\n' "$job" | grep -Eq '"?PID"?[[:space:]]*=[[:space:]]*[1-9][0-9]*'; then
+ echo "Remote: RUNNING"
+else
+ echo "Remote: NOT VERIFIED"
+ printf '%s\n' "$job" | grep -Ei 'PID|LastExitStatus|error|not found|unknown|failed' || true
+fi
 exit 0

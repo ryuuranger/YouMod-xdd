@@ -13,6 +13,48 @@ static unsigned char sendCommand(int c,void *unused){printf("%d\n",c);fflush(std
 #include <CoreFoundation/CoreFoundation.h>
 static unsigned char (*sendCommand)(int,void *);
 #endif
+#include <math.h>
+static void timingReply(int fd,double elapsed,double length,double rate){
+ char buf[640];
+ if(!isfinite(length)||!isfinite(elapsed)||length<=0||length>604800||elapsed<0){length=elapsed=0;}
+ if(!isfinite(rate)||rate<0||rate>8)rate=0;
+ if(elapsed>length)elapsed=length;
+ int n=snprintf(buf,sizeof(buf),"HTTP/1.1 200 OK\r\nAccess-Control-Allow-Origin: *\r\nContent-Type: application/json\r\nCache-Control: no-store\r\nConnection: close\r\n\r\n{\"elapsed\":%.3f,\"length\":%.3f,\"rate\":%.3f}",elapsed,length,rate);
+ if(n>0&&n<(int)sizeof(buf))write(fd,buf,n);
+}
+#ifndef SIM
+#include <dispatch/dispatch.h>
+static void (*getInfo)(dispatch_queue_t,void (^)(CFDictionaryRef));
+static double numeric(CFDictionaryRef info,CFStringRef key,double fallback){
+ CFTypeRef val=CFDictionaryGetValue(info,key);double d;
+ if(val&&CFGetTypeID(val)==CFNumberGetTypeID()&&CFNumberGetValue(val,kCFNumberDoubleType,&d))return d;
+ return fallback;
+}
+#endif
+static void readTime(int fd){
+#ifdef SIM
+ timingReply(fd,43,205,1);
+#else
+ if(!getInfo){timingReply(fd,0,0,0);return;}
+ static volatile int busy; if(!__sync_bool_compare_and_swap(&busy,0,1))return;
+ int sock=dup(fd);if(sock<0){__sync_lock_release(&busy);return;}
+ getInfo(dispatch_get_global_queue(DISPATCH_QUEUE_PRIORITY_DEFAULT,0),^(CFDictionaryRef info){
+  double e=-1,d=0,r=0;
+  if(info&&CFGetTypeID(info)==CFDictionaryGetTypeID()){
+   e=numeric(info,CFSTR("kMRMediaRemoteNowPlayingInfoElapsedTime"),-1);
+   d=numeric(info,CFSTR("kMRMediaRemoteNowPlayingInfoDuration"),0);
+   r=numeric(info,CFSTR("kMRMediaRemoteNowPlayingInfoPlaybackRate"),0);
+   CFTypeRef stamp=CFDictionaryGetValue(info,CFSTR("kMRMediaRemoteNowPlayingInfoTimestamp"));
+   if(e>=0&&stamp&&CFGetTypeID(stamp)==CFDateGetTypeID()){
+    double delta=CFAbsoluteTimeGetCurrent()-CFDateGetAbsoluteTime((CFDateRef)stamp);
+    if(delta>0&&delta<d&&r>0&&r<=8)e+=delta*r;
+   }
+  }
+  timingReply(sock,e,d,r);close(sock);__sync_lock_release(&busy);
+ });
+#endif
+}
+
 static char key[33];
 static void serve(int fd){
  struct timeval t={1,0};
@@ -27,6 +69,7 @@ static void serve(int fd){
  char token[33]={0},act[16]={0},nonce[32]={0},version[10]={0};
  if(sscanf(b,"GET /%32[0-9a-f]/%15[a-z]?t=%31[0-9] %9s",token,act,nonce,version)!=4||
     strcmp(token,key)||strncmp(version,"HTTP/1.",7)||!strstr(b,"\r\nHost: 127.0.0.1:49273\r\n"))return;
+ if(!strcmp(act,"timing")){readTime(fd);return;}
  int cmd=!strcmp(act,"nexttrack")?4:!strcmp(act,"prevtrack")?5:!strcmp(act,"playpause")?2:-1;
  if(cmd<0)return;
  static char last[32];static int ok;
@@ -51,6 +94,7 @@ int main(int argc,char **argv){
  if(!lib)return 5;
  sendCommand=dlsym(lib,"MRMediaRemoteSendCommand");
  if(!sendCommand)return 6;
+ getInfo=dlsym(lib,"MRMediaRemoteGetNowPlayingInfo");
 #endif
  signal(SIGPIPE,SIG_IGN);
  int s=socket(AF_INET,SOCK_STREAM,0),yes=1;if(s<0)return 7;

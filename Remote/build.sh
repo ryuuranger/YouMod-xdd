@@ -8,7 +8,7 @@ cd Remote
 bin=stage/usr/libexec/harry-remote
 w="stage/var/mobile/Library/LockHTML/Harry Media Remote"
 mkdir -p "$bin" "$w" stage/DEBIAN ../out
-xcrun --sdk iphoneos clang -target armv7-apple-ios9.0 -isysroot "$RUNNER_TEMP/sdk/iPhoneOS10.3.sdk" -Os -Wl,-ld_classic -framework CoreFoundation -framework Foundation remote.c -o "$bin/control"
+xcrun --sdk iphoneos clang -target armv7-apple-ios9.0 -isysroot "$RUNNER_TEMP/sdk/iPhoneOS10.3.sdk" -fblocks -Os -Wl,-ld_classic -framework CoreFoundation -framework Foundation remote.c -o "$bin/control"
 ldid -S "$bin/control"
 xcrun lipo "$bin/control" -verify_arch armv7
 xcrun otool -l "$bin/control" |grep -A4 LC_VERSION_MIN_IPHONEOS |grep 'version 9.0'
@@ -19,5 +19,5 @@ cp LockBackground.html config.js "$w/"
 ln -s /var/mobile/Documents/Artwork.jpg "$w/cover.png"
 cp control postinst prerm stage/DEBIAN/
 chmod 755 stage/DEBIAN/postinst stage/DEBIAN/prerm "$bin/control"
-dpkg-deb --root-owner-group -Zgzip -b stage ../out/HarryMediaRemote_1.0.0_iphoneos-arm.deb
+dpkg-deb --root-owner-group -Zgzip -b stage ../out/HarryMediaRemote_1.0.4_iphoneos-arm.deb
 dpkg-deb -c ../out/*.deb

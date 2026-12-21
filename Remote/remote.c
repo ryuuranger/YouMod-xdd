@@ -45,9 +45,18 @@ static void readTime(int fd,int bar){
  timingReply(fd,bar,43,205,1);
 #else
  if(!getInfo){timingReply(fd,bar,0,0,0);return;}
- static volatile int busy; if(!__sync_bool_compare_and_swap(&busy,0,1))return;
+ // Accessed on the main queue. Ignore late callbacks from a timed-out read.
+ static unsigned request;
+ static int pending;
+ static CFAbsoluteTime started;
+ CFAbsoluteTime now=CFAbsoluteTimeGetCurrent();
+ if(pending&&now>=started&&now-started<1.5)return;
+ pending=1;started=now;
+ unsigned token=++request;
  
  getInfo(dispatch_get_main_queue(),^(CFDictionaryRef info){
+  if(token!=request)return;
+  pending=0;
   double e=-1,d=0,r=0;
   if(info&&CFGetTypeID(info)==CFDictionaryGetTypeID()){
    e=numeric(info,CFSTR("kMRMediaRemoteNowPlayingInfoElapsedTime"),-1);
@@ -59,7 +68,7 @@ static void readTime(int fd,int bar){
     if(delta>0&&delta<d&&r>0&&r<=8)e+=delta*r;
    }
   }
-  timingReply(fd,bar,e,d,r);__sync_lock_release(&busy);
+  timingReply(fd,bar,e,d,r);
  });
 #endif
 }
@@ -67,13 +76,16 @@ static void readTime(int fd,int bar){
 
 #ifndef SIM
 static void refresh(CFNotificationCenterRef center,void *observer,CFStringRef name,const void *object,CFDictionaryRef info){
+ dispatch_async(dispatch_get_main_queue(),^{
  static unsigned generation;
  unsigned current=++generation;
+ readTime(0,0);
  dispatch_after(dispatch_time(DISPATCH_TIME_NOW,180*NSEC_PER_MSEC),dispatch_get_main_queue(),^{
   if(current==generation)readTime(0,0);
  });
- dispatch_after(dispatch_time(DISPATCH_TIME_NOW,850*NSEC_PER_MSEC),dispatch_get_main_queue(),^{
+ dispatch_after(dispatch_time(DISPATCH_TIME_NOW,650*NSEC_PER_MSEC),dispatch_get_main_queue(),^{
   if(current==generation)readTime(0,0);
+ });
  });
 }
 static void noop(CFRunLoopTimerRef timer,void *unused){}

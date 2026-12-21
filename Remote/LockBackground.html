@@ -10,7 +10,7 @@ body { margin:0; background:transparent; color:white; font-family:Helvetica,Aria
 #buttons span *{pointer-events:none}
 #buttons span.pressed,#buttons span:active{background:rgba(255,255,255,.42)}
 
-#timebar{margin-top:6px;line-height:14px}#rail{border-radius:3px;overflow:hidden}#progress{border-radius:3px}#buttons{top:77px}</style></head><body><div id="panel"><div id="cover">&#9835;</div><div id="info"><h2 id="song">Âm nhạc</h2><p id="performer">Đang tải thông tin bài hát…</p><div id="timebar"><div id="rail"><div id="progress"></div></div><span id="times"></span></div><div id="buttons"><span role="button" tabindex="0" id="previous"><svg width="28" height="28" viewBox="0 0 24 24" style="margin:0 19px;vertical-align:middle"><path fill="white" d="M4 4h3v16H4z M20 4L7 12l13 8z"/></svg></span><span role="button" tabindex="0" id="play"><svg width="30" height="30" viewBox="0 0 24 24" style="margin:0 19px;vertical-align:middle"><path id="playIcon" fill="white" d="M7 3l15 9-15 9z"/></svg></span><span role="button" tabindex="0" id="next"><svg width="28" height="28" viewBox="0 0 24 24" style="margin:0 19px;vertical-align:middle"><path fill="white" d="M17 4h3v16h-3z M4 4l13 8-13 8z"/></svg></span></div></div></div><script src="key.js?v=111"></script><script src="config.js"></script><script>
+#timebar{margin-top:6px;line-height:14px}#rail{border-radius:3px;overflow:hidden}#progress{border-radius:3px}#buttons{top:77px}</style></head><body><div id="panel"><div id="cover">&#9835;</div><div id="info"><h2 id="song">Âm nhạc</h2><p id="performer">Đang tải thông tin bài hát…</p><div id="timebar"><div id="rail"><div id="progress"></div></div><span id="times"></span></div><div id="buttons"><span role="button" tabindex="0" id="previous"><svg width="28" height="28" viewBox="0 0 24 24" style="margin:0 19px;vertical-align:middle"><path fill="white" d="M4 4h3v16H4z M20 4L7 12l13 8z"/></svg></span><span role="button" tabindex="0" id="play"><svg width="30" height="30" viewBox="0 0 24 24" style="margin:0 19px;vertical-align:middle"><path id="playIcon" fill="white" d="M7 3l15 9-15 9z"/></svg></span><span role="button" tabindex="0" id="next"><svg width="28" height="28" viewBox="0 0 24 24" style="margin:0 19px;vertical-align:middle"><path fill="white" d="M17 4h3v16h-3z M4 4l13 8-13 8z"/></svg></span></div></div></div><script src="key.js?v=112"></script><script src="config.js"></script><script>
 var hmLast='',hmTap='',artOn=hmOn(window.enableArtwork),artKey='',seq=0,delay;
 function hmCover(key,force){
  var same=key===artKey;
@@ -91,12 +91,38 @@ function hmAt(sample,now){
  return Math.min(sample.d,sample.e+Math.max(0,now-sample.t)*sample.r/1000);
 }
 function hmTapState(cmd,now){
- hmFastUntil=now+2900;hmPollAt=now+260;
+ hmFastUntil=Math.max(hmFastUntil,now+2900);hmPollAt=now+260;
  if(cmd!=='playpause')return;
  var sample=hmIntent||hmSample;
  var playing=sample?sample.r>0:hmOn(window.isplaying);
  hmIntent={t:now,r:playing?0:1,d:sample?sample.d:0,e:sample?hmAt(sample,now):0};
  hmTiming();
+}
+var hmBoot=0,hmWarmImage=null,hmWarmTimer=null,hmBackup=null,hmFallbackAt=0,hmWakeAt=0;
+function hmWarm(){
+ var token=++hmBoot,track=artKey,started=Date.now(),attempt=0;
+ clearTimeout(hmWarmTimer);hmWarmImage=null;
+ if(!track||!window.hmKey)return;
+ hmFastUntil=started+8000;hmFallbackAt=0;hmBackup=null;
+ function probe(){
+  if(token!==hmBoot||track!==artKey||Date.now()-started>10000)return;
+  var host=attempt%2===0?hmHost:(hmHost==='localhost'?'127.0.0.1':'localhost');
+  var img=new Image(),settled=false;
+  hmWarmImage=img;attempt++;
+  function end(ok){
+   if(settled||token!==hmBoot||track!==artKey)return;
+   settled=true;hmWarmImage=null;
+   if(ok){hmHost=host;hmPollAt=0;}
+   if(attempt<8)hmWarmTimer=setTimeout(function(){
+    if(ok&&hmSample&&hmSample.t>=started-200)return;
+    probe();
+   },ok?1000:180);
+  }
+  img.onload=function(){end(true);};img.onerror=function(){end(false);};
+  setTimeout(function(){end(false);},650);
+  img.src='http://'+host+':49273/'+window.hmKey+'/ready?t='+Date.now();
+ }
+ probe();
 }
 function hmPoll(){
  if(hmPending||Date.now()<hmPollAt)return;
@@ -122,7 +148,7 @@ function hmPoll(){
  document.head.appendChild(node);
 }
 function hmTiming(){
- if(hmTrack!==artKey){changedAt=hmTrack?Date.now():0;hmTrack=artKey;hmSample=null;hmIntent=null;hmFastUntil=Date.now()+2500;hmPollAt=0;hmPending=null;}
+ if(hmTrack!==artKey){changedAt=hmTrack?Date.now():0;hmTrack=artKey;hmSample=null;hmIntent=null;hmPollAt=0;hmPending=null;hmWarm();}
  var now=Date.now();
  if(hmIntent&&now-hmIntent.t>=2600)hmIntent=null;
  var sample=hmIntent||(hmSample&&now-hmSample.t<10000?hmSample:null);
@@ -131,14 +157,18 @@ function hmTiming(){
  hmEl('timebar').style.display=visible?'block':'none';
  hmEl('buttons').style.marginTop=visible?'0px':'20px';
  if(!visible)return;
+ hmPoll();
  var d=hmSeconds(window.currentDuration),e=hmSeconds(window.currentElapsedTime);
+ if((!sample||!sample.d)&&now>=hmFallbackAt){
+ hmFallbackAt=now+1000;
  try{
   var m=hmMedia(),np=m&&m.nowPlaying;
   if(np&&np.length>0&&np.title===window.title){
-   d=hmSeconds(np.length);e=hmSeconds(np.elapsed);
+   hmBackup={d:hmSeconds(np.length),e:hmSeconds(np.elapsed),t:now};
   }
  }catch(err){}
- hmPoll();
+ }
+ if(hmBackup&&now-hmBackup.t<1200){d=hmBackup.d;e=hmBackup.e;}
  if(sample&&sample.d>0){
   d=sample.d;e=hmAt(sample,now);
  }
@@ -150,6 +180,16 @@ function hmTiming(){
  hmEl('progress').style.width=(valid?100*e/d:0)+'%';
  var label=hmClock(e)+' / '+hmClock(d);if(hmEl('times').textContent!==label)hmEl('times').textContent=label;
 }
+function hmWake(){
+ if(document.hidden||Date.now()-hmWakeAt<900)return;
+ hmWakeAt=Date.now();
+ var previous=artKey;
+ mainUpdate('music');
+ if(artKey&&artKey===previous){hmPollAt=0;hmWarm();hmTiming();}
+}
+if(document.addEventListener)document.addEventListener('visibilitychange',hmWake,false);
+if(window.addEventListener)window.addEventListener('pageshow',hmWake,false);
+setTimeout(function(){if(!receivedMusic&&hmClean(window.title))mainUpdate('music');},60);
 setTimeout(function(){if(!receivedMusic)mainUpdate('music');},2400);
 setInterval(function(){
  var t=hmClean(window.title),a=hmClean(window.artist);
@@ -189,7 +229,7 @@ function hmPress(id,command){
     if(!retry)send(host==='localhost'?'127.0.0.1':'localhost',true);
    }
    img.onerror=fallback;
-   if(!retry)setTimeout(fallback,450);
+   if(!retry)setTimeout(fallback,hmSample?450:150);
    img.src='http://'+host+':49273/'+window.hmKey+'/'+command+'?t='+nonce;
   }
   send(hmHost,false);

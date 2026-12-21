@@ -36,6 +36,11 @@ static void serve(int fd){
  }
  int cmd=!strcmp(act,"nexttrack")?4:!strcmp(act,"prevtrack")?5:!strcmp(act,"playpause")?2:-1;
  if(cmd<0&&strcmp(act,"ready"))return;
+#ifndef SIM
+ // A read-only warm-up from the widget must never issue a media command.
+ if(cmd<0)CFNotificationCenterPostNotification(CFNotificationCenterGetDarwinNotifyCenter(),
+   CFSTR("com.ryuuranger.harrymediaremote.refresh"),NULL,NULL,true);
+#endif
  int ok=1;
  if(cmd>=0){
   // Both loopback routes use the same request ID on retry.

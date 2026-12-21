@@ -1,3 +1,4 @@
+#include <sys/stat.h>
 #include <time.h>
 #include <errno.h>
 #include <strings.h>
@@ -45,8 +46,8 @@ static void readTime(int fd,int bar){
  timingReply(fd,bar,43,205,1);
 #else
  if(!getInfo){timingReply(fd,bar,0,0,0);return;}
- // Accessed on the main queue. Ignore late callbacks from a timed-out read.
- static unsigned request;
+ // A slow first reply is useful until a newer valid sample has arrived.
+ static unsigned request,lastValid;
  static int pending;
  static CFAbsoluteTime started;
  CFAbsoluteTime now=CFAbsoluteTimeGetCurrent();
@@ -55,8 +56,8 @@ static void readTime(int fd,int bar){
  unsigned token=++request;
  
  getInfo(dispatch_get_main_queue(),^(CFDictionaryRef info){
-  if(token!=request)return;
-  pending=0;
+  if(token==request)pending=0;
+  if(token<=lastValid)return;
   double e=-1,d=0,r=0;
   if(info&&CFGetTypeID(info)==CFDictionaryGetTypeID()){
    e=numeric(info,CFSTR("kMRMediaRemoteNowPlayingInfoElapsedTime"),-1);
@@ -68,6 +69,8 @@ static void readTime(int fd,int bar){
     if(delta>0&&delta<d&&r>0&&r<=8)e+=delta*r;
    }
   }
+  if(token!=request&&(e<0||d<=0||CFAbsoluteTimeGetCurrent()-now>6))return;
+  if(e>=0&&d>0)lastValid=token;
   timingReply(fd,bar,e,d,r);
  });
 #endif
@@ -90,8 +93,26 @@ static void refresh(CFNotificationCenterRef center,void *observer,CFStringRef na
 }
 static void noop(CFRunLoopTimerRef timer,void *unused){}
 static void tick(void *unused){
- readTime(0,0);
- dispatch_after_f(dispatch_time(DISPATCH_TIME_NOW,4LL*NSEC_PER_SEC),dispatch_get_main_queue(),NULL,tick);
+ // The artwork file is refreshed even while the lock-screen web view is asleep.
+ static time_t modified;
+ static ino_t inode;
+ static off_t bytes;
+ static long nanos;
+ static unsigned burst,quiet;
+ static int initialized;
+ struct stat st;
+ if(!stat("/var/mobile/Documents/Artwork.jpg",&st)){
+  if(st.st_mtime!=modified||st.st_mtimespec.tv_nsec!=nanos||st.st_ino!=inode||st.st_size!=bytes){
+   modified=st.st_mtime;nanos=st.st_mtimespec.tv_nsec;inode=st.st_ino;bytes=st.st_size;
+   burst=5;
+  }
+ }
+ if(!initialized||burst||++quiet>=8){
+  initialized=1;quiet=0;
+  if(burst)burst--;
+  readTime(0,0);
+ }
+ dispatch_after_f(dispatch_time(DISPATCH_TIME_NOW,500*NSEC_PER_MSEC),dispatch_get_main_queue(),NULL,tick);
 }
 #endif
 int main(int argc,char **argv){

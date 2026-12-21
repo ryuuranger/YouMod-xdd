@@ -10,7 +10,24 @@ body { margin:0; background:transparent; color:white; font-family:Helvetica,Aria
 #buttons span *{pointer-events:none}
 #buttons span.pressed,#buttons span:active{background:rgba(255,255,255,.42)}
 
-#timebar{margin-top:6px;line-height:14px}#rail{border-radius:3px;overflow:hidden}#progress{border-radius:3px}#buttons{top:77px}</style></head><body><div id="panel"><div id="cover">&#9835;</div><div id="info"><h2 id="song">Âm nhạc</h2><p id="performer">Đang tải thông tin bài hát…</p><div id="timebar"><div id="rail"><div id="progress"></div></div><span id="times"></span></div><div id="buttons"><span role="button" tabindex="0" id="previous"><svg width="28" height="28" viewBox="0 0 24 24" style="margin:0 19px;vertical-align:middle"><path fill="white" d="M4 4h3v16H4z M20 4L7 12l13 8z"/></svg></span><span role="button" tabindex="0" id="play"><svg width="30" height="30" viewBox="0 0 24 24" style="margin:0 19px;vertical-align:middle"><path id="playIcon" fill="white" d="M7 3l15 9-15 9z"/></svg></span><span role="button" tabindex="0" id="next"><svg width="28" height="28" viewBox="0 0 24 24" style="margin:0 19px;vertical-align:middle"><path fill="white" d="M17 4h3v16h-3z M4 4l13 8-13 8z"/></svg></span></div></div></div><script src="key.js?v=113"></script><script src="config.js"></script><script>
+#timebar{margin-top:6px;line-height:14px}#rail{border-radius:3px;overflow:hidden}#progress{border-radius:3px}#buttons{top:77px}</style></head><body><div id="panel"><div id="cover">&#9835;</div><div id="info"><h2 id="song">Âm nhạc</h2><p id="performer">Đang tải thông tin bài hát…</p><div id="timebar"><div id="rail"><div id="progress"></div></div><span id="times"></span></div><div id="buttons"><span role="button" tabindex="0" id="previous"><svg width="28" height="28" viewBox="0 0 24 24" style="margin:0 19px;vertical-align:middle"><path fill="white" d="M4 4h3v16H4z M20 4L7 12l13 8z"/></svg></span><span role="button" tabindex="0" id="play"><svg width="30" height="30" viewBox="0 0 24 24" style="margin:0 19px;vertical-align:middle"><path id="playIcon" fill="white" d="M7 3l15 9-15 9z"/></svg></span><span role="button" tabindex="0" id="next"><svg width="28" height="28" viewBox="0 0 24 24" style="margin:0 19px;vertical-align:middle"><path fill="white" d="M17 4h3v16h-3z M4 4l13 8-13 8z"/></svg></span></div></div></div><script src="key.js?v=114"></script><script src="config.js"></script><script>
+var hmStartup=null,hmHold=null,hmHint=null;
+function hmMark(name){
+ if(hmStartup&&hmStartup[name]===undefined)hmStartup[name]=Date.now()-hmStartup.start;
+}
+function hmInspect(){
+ if(!hmStartup)return;
+ var trace=hmStartup;
+ function sec(k){return trace[k]===undefined?'…':(trace[k]/1000).toFixed(1)+'s';}
+ if(!hmHint){
+  hmHint=document.createElement('div');
+  hmHint.style.cssText='position:absolute;left:10px;right:10px;top:52px;padding:12px 4px;text-align:center;background:rgba(0,0,0,.9);color:#fff;font-size:14px;border-radius:10px;z-index:10;pointer-events:none';
+  hmEl('panel').appendChild(hmHint);
+ }
+ hmHint.textContent='Kết nối '+sec('ready')+' · File '+sec('file')+' · Tiến trình '+sec('time')+' · Nút '+(trace.tap||'—');
+ hmHint.style.display='block';clearTimeout(hmHint.hide);
+ hmHint.hide=setTimeout(function(){hmHint.style.display='none';},6000);
+}
 var hmLast='',hmTap='',artOn=hmOn(window.enableArtwork),artKey='',seq=0,delay;
 function hmCover(key,force){
  var same=key===artKey;
@@ -32,11 +49,19 @@ function hmCover(key,force){
    if(id===seq&&order===attempt&&!shown)c.textContent='♫';
   };
   pic.src='cover.png?v='+Date.now()+'-'+id+'-'+order;
-  if(order<waits.length)delay=setTimeout(read,waits[order]);
+  if(order<waits.length)delay=setTimeout(function(){if(order>=3&&shown)return;read();},waits[order]);
  }
  delay=setTimeout(read,waits[0]);
 }
-hmEl('cover').onclick=function(){artOn=true;hmCover(artKey,true);};
+var hmHeld=false;
+hmEl('cover').addEventListener('touchstart',function(){
+ hmHeld=false;clearTimeout(hmHold);hmHold=setTimeout(function(){hmHeld=true;hmInspect();},1200);
+},false);
+function hmRelease(){clearTimeout(hmHold);}
+hmEl('cover').addEventListener('touchend',hmRelease,false);
+hmEl('cover').addEventListener('touchcancel',hmRelease,false);
+hmEl('cover').addEventListener('touchmove',hmRelease,false);
+hmEl('cover').onclick=function(){if(hmHeld){hmHeld=false;return;}artOn=true;hmCover(artKey,true);};
 hmEl('cover').style.cursor='pointer';
 function hmEl(id){return document.getElementById(id);}
 function hmOn(v){return v===true||v===1||v==='true'||v==='1';}
@@ -76,9 +101,7 @@ function mainUpdate(type) {
  hmTiming();
 
 }
-function hmMedia(){
- try{return window.api && window.api.media;}catch(err){return null;}
-}
+
 function hmClock(n){n=Math.floor(n);return Math.floor(n/60)+':'+(n%60<10?'0':'')+n%60;}
 var hmSample=null,hmPollAt=0,hmTrack='',hmPending=null;
 var changedAt=0,hmIntent=null,hmFastUntil=0,hmIconState=null;
@@ -98,12 +121,12 @@ function hmTapState(cmd,now){
  hmIntent={t:now,r:playing?0:1,d:sample?sample.d:0,e:sample?hmAt(sample,now):0};
  hmTiming();
 }
-var hmBoot=0,hmWarmImage=null,hmWarmTimer=null,hmBackup=null,hmFallbackAt=0,hmWakeAt=0;
+var hmBoot=0,hmWarmImage=null,hmWarmTimer=null,hmWakeAt=0;
 function hmWarm(){
  var token=++hmBoot,track=artKey,started=Date.now(),attempt=0;
  clearTimeout(hmWarmTimer);hmWarmImage=null;
  if(!track||!window.hmKey)return;
- hmFastUntil=started+8000;hmFallbackAt=0;hmBackup=null;
+ hmFastUntil=started+5000;
  function probe(){
   if(token!==hmBoot||track!==artKey||Date.now()-started>10000)return;
   var host=attempt%2===0?hmHost:(hmHost==='localhost'?'127.0.0.1':'localhost');
@@ -112,7 +135,7 @@ function hmWarm(){
   function end(ok){
    if(settled||token!==hmBoot||track!==artKey)return;
    settled=true;hmWarmImage=null;
-   if(ok){hmHost=host;hmPollAt=0;}
+   if(ok){hmMark('ready');hmHost=host;hmPollAt=0;}
    if(attempt<8)hmWarmTimer=setTimeout(function(){
     if(ok&&hmSample&&hmSample.t>=started-200)return;
     probe();
@@ -134,10 +157,12 @@ function hmPoll(){
   if(hmPending!==node||track!==artKey)return;
   hmPending=null;
   var v=window.hmClockData,now=Date.now();
+  if(ok&&v)hmMark('file');
   if(!ok||!v||(v[2]>0&&Math.abs(now-v[0]*1000)>12000)){hmTiming();return;}
   if(v[2]<=0||v[1]<0||v[1]>v[2])hmSample=null;
   else if(v[0]*1000>=changedAt&&(!hmSample||v[0]*1000>=hmSample.t)){
    if(hmIntent&&v[0]*1000>=hmIntent.t&&(v[3]>0)===(hmIntent.r>0))hmIntent=null;
+   hmMark('time');
    hmSample={d:v[2],e:v[1],r:v[3],t:v[0]*1000};
   }
   hmTiming();
@@ -148,6 +173,7 @@ function hmPoll(){
  document.head.appendChild(node);
 }
 function hmTiming(){
+ if(artKey&&!hmTrack)hmStartup={start:Date.now()};
  if(hmTrack!==artKey){changedAt=hmTrack?Date.now():0;hmTrack=artKey;hmSample=null;hmIntent=null;hmPollAt=0;hmPending=null;hmWarm();}
  var now=Date.now();
  if(hmIntent&&now-hmIntent.t>=2600)hmIntent=null;
@@ -159,16 +185,6 @@ function hmTiming(){
  if(!visible)return;
  hmPoll();
  var d=hmSeconds(window.currentDuration),e=hmSeconds(window.currentElapsedTime);
- if((!sample||!sample.d)&&now>=hmFallbackAt){
- hmFallbackAt=now+1000;
- try{
-  var m=hmMedia(),np=m&&m.nowPlaying;
-  if(np&&np.length>0&&np.title===window.title){
-   hmBackup={d:hmSeconds(np.length),e:hmSeconds(np.elapsed),t:now};
-  }
- }catch(err){}
- }
- if(hmBackup&&now-hmBackup.t<1200){d=hmBackup.d;e=hmBackup.e;}
  if(sample&&sample.d>0){
   d=sample.d;e=hmAt(sample,now);
  }
@@ -208,12 +224,14 @@ function hmPress(id,command){
   clearTimeout(fade);b.className='pressed';
   fade=setTimeout(function(){b.className='';},130);
   if(!/^[0-9a-f]{32}$/.test(window.hmKey||''))return;
+  var trace=hmStartup;
   var before=seq,nonce=String(now)+String(++hmCounter%1000),ticket={images:[]},done=false;
   b.pending=ticket;
-  hmTapState(command,now);
+
   function finish(w,host){
    if(done||b.pending!==ticket)return;
    done=true;b.pending=null;
+   if(trace&&!trace.tap)trace.tap=w===1?(Date.now()-now)+'ms':w===2?'Từ chối':'Hết giờ';
    if(w)hmHost=host;
    if(w!==1&&hmIntent&&hmIntent.t===now){hmIntent=null;hmTiming();}
    if(w===1&&command!=='playpause'&&before===seq&&artOn&&artKey)hmCover(artKey,true);
@@ -233,6 +251,7 @@ function hmPress(id,command){
    img.src='http://'+host+':'+window.hmPort+'/'+window.hmKey+'/'+command+'?t='+nonce;
   }
   send(hmHost,false);
+  hmTapState(command,now);
   setTimeout(function(){finish(0,'');},2200);
  }
  b.onclick=function(){if(Date.now()-touched>800)trigger();};

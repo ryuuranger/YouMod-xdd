@@ -1,3 +1,4 @@
+#include <poll.h>
 #include <errno.h>
 #include <strings.h>
 #include <arpa/inet.h>
@@ -27,7 +28,7 @@ static int openListener(unsigned requested){
  return s;
 }
 static void serve(int fd){
- struct timeval t={1,0};
+ struct timeval t={0,250000};
  setsockopt(fd,SOL_SOCKET,SO_RCVTIMEO,&t,sizeof(t));
  setsockopt(fd,SOL_SOCKET,SO_SNDTIMEO,&t,sizeof(t));
  char b[4096]={0};size_t n=0;
@@ -108,7 +109,26 @@ int main(int argc,char **argv){
 #endif
  signal(SIGPIPE,SIG_IGN);
  int s=openListener(port);if(s<0)return 8;
- for(;;){int fd=accept(s,NULL,NULL);if(fd<0){if(errno==EINTR||errno==ECONNABORTED)continue;break;}serve(fd);close(fd);}
- return 0;
+ // A speculative web connection may be idle. Service the sockets with data first.
+ enum {slots=12};
+ struct pollfd waiters[slots+1];
+ for(int i=0;i<=slots;i++){waiters[i].fd=i?-1:s;waiters[i].events=POLLIN;}
+ int next=1;
+ for(;;){
+  if(poll(waiters,slots+1,-1)<0){if(errno==EINTR)continue;return 13;}
+  for(int i=1;i<=slots;i++){
+   if(waiters[i].fd<0||!waiters[i].revents)continue;
+   if(waiters[i].revents&POLLIN)serve(waiters[i].fd);
+   close(waiters[i].fd);waiters[i].fd=-1;
+  }
+  if(waiters[0].revents&POLLIN){
+   int fd=accept(s,NULL,NULL);
+   if(fd<0){if(errno==EINTR||errno==ECONNABORTED)continue;return 14;}
+   int index=next;
+   for(int i=1;i<=slots;i++)if(waiters[i].fd<0){index=i;break;}
+   if(waiters[index].fd>=0)close(waiters[index].fd);
+   waiters[index].fd=fd;
+   next=index%slots+1;
+  }else if(waiters[0].revents)return 15;
+ }
 }
-

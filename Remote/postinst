@@ -2,18 +2,22 @@
 set -eu
 dir=/usr/libexec/harry-remote
 widget='/var/mobile/Library/LockHTML/Harry Media Remote'
-label=com.ryuuranger.harrymediaremote.session109
+label=com.ryuuranger.harrymediaremote.session113
 plist="/Library/LaunchDaemons/$label.plist"
 launchctl remove "$label" >/dev/null 2>&1 || true
 launchctl remove "$label.timing" >/dev/null 2>&1 || true
+for old in com.ryuuranger.harrymediaremote.session109 com.ryuuranger.harrymediaremote.session109.timing; do
+ launchctl remove "$old" >/dev/null 2>&1 || true
+done
 sleep 2
+port=$("$dir/control" --port)
 key=$("$dir/control" --key)
 [ "${#key}" = 32 ]
 umask 077
 tmp=$(mktemp "$widget/.key.XXXXXX")
 trap 'rm -f "$tmp" "$plist"' EXIT
 trap 'exit 1' HUP INT TERM
-printf "var hmKey='%s';\n" "$key" > "$tmp"
+printf "var hmKey='%s',hmPort=%s;\n" "$key" "$port" > "$tmp"
 chown mobile:mobile "$tmp"
 mv -f "$tmp" "$widget/key.js"
 if mkdir -m 700 "$widget/session" 2>/dev/null; then
@@ -36,6 +40,7 @@ else
  echo "Remote: NOT VERIFIED"
  printf '%s\n' "$job" | grep -Ei 'PID|LastExitStatus|error|not found|unknown|failed' || true
 fi
+control_label="$label"
 label="$label.timing"
 plist="/Library/LaunchDaemons/$label.plist"
 rm -f "$plist"
@@ -51,10 +56,37 @@ if printf '%s\n' "$job" | grep -Eq '"?PID"?[[:space:]]*=[[:space:]]*[1-9][0-9]*'
 else
  echo "Timing: NOT VERIFIED"
 fi
-if "$dir/control" "$widget/key.js" --check; then
+rc=0
+for attempt in 1 2 3 4 5 6; do
+ if detail=$("$dir/control" "$widget/key.js" --check 2>&1); then
+  rc=0
+  break
+ else
+  rc=$?
+ fi
+ if [ "$attempt" = 3 ]; then
+  job=$(launchctl list "$control_label" 2>&1 || true)
+  if ! printf '%s\n' "$job" | grep -Eq '"?PID"?[[:space:]]*=[[:space:]]*[1-9][0-9]*'; then
+   echo "Retrying control startup"
+   printf '%s\n' "$job" | grep -Ei 'LastExitStatus|error|not found|unknown|failed' || true
+   plist="/Library/LaunchDaemons/$control_label.plist"
+   launchctl remove "$control_label" >/dev/null 2>&1 || true
+   sleep 1
+   cp "$dir/remote.plist" "$plist"
+   chown root:wheel "$plist"
+   chmod 644 "$plist"
+   launchctl load "$plist" || echo "Remote: retry load failed"
+   rm -f "$plist"
+  fi
+ fi
+ if [ "$attempt" -lt 6 ]; then sleep 1; fi
+done
+if [ "$rc" = 0 ]; then
  echo "control HTTP OK"
 else
- echo "control HTTP ERROR $?"
+ echo "control HTTP ERROR $rc"
+ echo "$detail"
+ launchctl list "$control_label" 2>&1 | grep -Ei 'PID|LastExitStatus|error|not found|unknown|failed' || true
 fi
 if [ -s "$widget/session/clock.js" ]; then
  echo "timing FILE OK"

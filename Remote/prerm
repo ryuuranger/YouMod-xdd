@@ -1,9 +1,9 @@
 #!/bin/sh
-launchctl remove com.ryuuranger.harrymediaremote.session109 >/dev/null 2>&1 || true
-rm -f /Library/LaunchDaemons/com.ryuuranger.harrymediaremote.session109.plist
+launchctl remove com.ryuuranger.harrymediaremote.session113 >/dev/null 2>&1 || true
+rm -f /Library/LaunchDaemons/com.ryuuranger.harrymediaremote.session113.plist
 rm -f '/var/mobile/Library/LockHTML/Harry Media Remote/key.js'
-launchctl remove com.ryuuranger.harrymediaremote.session109.timing >/dev/null 2>&1 || true
-rm -f /Library/LaunchDaemons/com.ryuuranger.harrymediaremote.session109.timing.plist
+launchctl remove com.ryuuranger.harrymediaremote.session113.timing >/dev/null 2>&1 || true
+rm -f /Library/LaunchDaemons/com.ryuuranger.harrymediaremote.session113.timing.plist
 widget='/var/mobile/Library/LockHTML/Harry Media Remote'
 if [ ! -L "$widget/session" ]; then
  rm -f "$widget/session/clock.js"

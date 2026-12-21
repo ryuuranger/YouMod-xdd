@@ -23,5 +23,5 @@ cp LockBackground.html config.js "$w/"
 ln -s /var/mobile/Documents/Artwork.jpg "$w/cover.png"
 cp control postinst prerm stage/DEBIAN/
 chmod 755 stage/DEBIAN/postinst stage/DEBIAN/prerm "$bin/timing"
-dpkg-deb --root-owner-group -Zgzip -b stage ../out/HarryMediaRemote_1.0.12_iphoneos-arm.deb
+dpkg-deb --root-owner-group -Zgzip -b stage ../out/HarryMediaRemote_1.0.13_iphoneos-arm.deb
 dpkg-deb -c ../out/*.deb

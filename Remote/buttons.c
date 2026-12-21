@@ -15,7 +15,17 @@ static unsigned char sendCommand(int c,void *unused){printf("%d\n",c);fflush(std
 #include <CoreFoundation/CoreFoundation.h>
 static unsigned char (*sendCommand)(int,void *);
 #endif
-static char key[33];
+static char key[33],hostIP[64],hostLocal[64];
+static unsigned port=49273;
+static int openListener(unsigned requested){
+ int s=socket(AF_INET,SOCK_STREAM,0),yes=1;if(s<0)return -1;
+ setsockopt(s,SOL_SOCKET,SO_REUSEADDR,&yes,sizeof(yes));
+ struct sockaddr_in a={0};a.sin_family=AF_INET;a.sin_port=htons(requested);a.sin_addr.s_addr=htonl(INADDR_LOOPBACK);
+ if(bind(s,(struct sockaddr*)&a,sizeof(a))||listen(s,8)){
+  int error=errno;close(s);errno=error;return -1;
+ }
+ return s;
+}
 static void serve(int fd){
  struct timeval t={1,0};
  setsockopt(fd,SOL_SOCKET,SO_RCVTIMEO,&t,sizeof(t));
@@ -29,7 +39,7 @@ static void serve(int fd){
  char token[33]={0},act[16]={0},nonce[32]={0},version[10]={0};
  if(sscanf(b,"GET /%32[0-9a-f]/%15[a-z]?t=%31[0-9] %9s",token,act,nonce,version)!=4||
     strcmp(token,key)||strncmp(version,"HTTP/1.",7)||
-    (!strcasestr(b,"\r\nHost: 127.0.0.1:49273\r\n")&&!strcasestr(b,"\r\nHost: localhost:49273\r\n")))return;
+    (!strcasestr(b,hostIP)&&!strcasestr(b,hostLocal)))return;
  if(!strcmp(act,"ping")){
   const char msg[]="HTTP/1.1 204 No Content\r\nConnection: close\r\n\r\n";
   write(fd,msg,sizeof(msg)-1);return;
@@ -56,11 +66,18 @@ static void serve(int fd){
   }
  }
  static const char reply[]="HTTP/1.1 200 OK\r\nContent-Type: image/gif\r\nCache-Control: no-store\r\nConnection: close\r\n\r\nGIF89a\1\0\1\0\200\0\0\0\0\0\377\377\377!\371\4\1\0\0\0\0,\0\0\0\0\1\0\1\0\0\2\2D\1\0;";
- static const char fail[]="HTTP/1.1 503 Unavailable\r\nConnection: close\r\nContent-Length: 0\r\n\r\n";
  if(ok||cmd<0)write(fd,reply,sizeof(reply)-1);
  else {char err[sizeof(reply)];memcpy(err,reply,sizeof(reply));char *gif=strstr(err,"GIF89a");gif[6]=2;write(fd,err,sizeof(err)-1);}
 }
 int main(int argc,char **argv){
+ if(argc==2&&!strcmp(argv[1],"--port")){
+  int fd=openListener(port);
+  if(fd<0)fd=openListener(0);
+  if(fd<0)return 8;
+  struct sockaddr_in a={0};socklen_t len=sizeof(a);
+  if(getsockname(fd,(struct sockaddr*)&a,&len))return 9;
+  printf("%u",(unsigned)ntohs(a.sin_port));close(fd);return 0;
+ }
  if(argc==2&&!strcmp(argv[1],"--key")){
   unsigned char data[16];arc4random_buf(data,sizeof(data));
   for(int i=0;i<16;i++) printf("%02x",data[i]);
@@ -69,14 +86,16 @@ int main(int argc,char **argv){
  if(argc!=2&&argc!=3)return 1;
  int probe=argc==3&&!strcmp(argv[2],"--check");
  FILE *f=fopen(argv[1],"r");if(!f)return 2;
- int count=fscanf(f,"var hmKey='%32[0-9a-f]",key);fclose(f);
- if(count!=1||strlen(key)!=32)return 3;
+ int count=fscanf(f,"var hmKey='%32[0-9a-f]',hmPort=%u",key,&port);fclose(f);
+ if(count!=2||strlen(key)!=32||port<1024||port>65535)return 3;
+ snprintf(hostIP,sizeof(hostIP),"\r\nHost: 127.0.0.1:%u\r\n",port);
+ snprintf(hostLocal,sizeof(hostLocal),"\r\nHost: localhost:%u\r\n",port);
  if(probe){
   int fd=socket(AF_INET,SOCK_STREAM,0);
-  struct sockaddr_in addr={0};addr.sin_family=AF_INET;addr.sin_port=htons(49273);addr.sin_addr.s_addr=htonl(INADDR_LOOPBACK);
+  struct sockaddr_in addr={0};addr.sin_family=AF_INET;addr.sin_port=htons(port);addr.sin_addr.s_addr=htonl(INADDR_LOOPBACK);
   struct timeval limit={2,0};setsockopt(fd,SOL_SOCKET,SO_RCVTIMEO,&limit,sizeof(limit));
-  if(connect(fd,(struct sockaddr*)&addr,sizeof(addr)))return 10;
-  char buf[256];int n=snprintf(buf,sizeof(buf),"GET /%s/ping?t=1 HTTP/1.1\r\nHost: 127.0.0.1:49273\r\n\r\n",key);
+  if(connect(fd,(struct sockaddr*)&addr,sizeof(addr))){fprintf(stderr,"control connect errno %d\n",errno);return 10;}
+  char buf[256];int n=snprintf(buf,sizeof(buf),"GET /%s/ping?t=1 HTTP/1.1\r\nHost: 127.0.0.1:%u\r\n\r\n",key,port);
   if(write(fd,buf,n)!=n)return 11;
   return recv(fd,buf,12,MSG_WAITALL)==12&&!memcmp(buf,"HTTP/1.1 204",12)?0:12;
  }
@@ -88,10 +107,7 @@ int main(int argc,char **argv){
  if(!sendCommand)return 6;
 #endif
  signal(SIGPIPE,SIG_IGN);
- int s=socket(AF_INET,SOCK_STREAM,0),yes=1;if(s<0)return 7;
- setsockopt(s,SOL_SOCKET,SO_REUSEADDR,&yes,sizeof(yes));
- struct sockaddr_in a={0};a.sin_family=AF_INET;a.sin_port=htons(49273);a.sin_addr.s_addr=htonl(INADDR_LOOPBACK);
- if(bind(s,(struct sockaddr*)&a,sizeof(a))||listen(s,4))return 8;
+ int s=openListener(port);if(s<0)return 8;
  for(;;){int fd=accept(s,NULL,NULL);if(fd<0){if(errno==EINTR||errno==ECONNABORTED)continue;break;}serve(fd);close(fd);}
  return 0;
 }

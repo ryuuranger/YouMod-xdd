@@ -56,3 +56,18 @@ MD5sum: d13613b479f93189134f4d1535f61a45
 SHA1: b8782e84fa231d613b6b70773d8d52d600a7d649
 SHA256: 089e361f02abc7ce5db37aba309b0ee10960f34dd762d63333aa7a0a2d4c7bb2
 
+Package: com.ryuuranger.jnmusiclocal
+Version: 1.0.0
+Architecture: iphoneos-arm
+Name: MusicWidget JN (Local)
+Author: JamesNarayanan
+Maintainer: Harry
+Depends: com.matchstic.xenhtml, com.junesiphone.xeninfo
+Section: Widgets
+Description: Local LockHTML adaptation with optional artwork.
+Filename: debs/MusicWidget-JN_1.0.0_iphoneos-arm.deb
+Size: 106512
+MD5sum: 82d9e905659752bf5126aedfa7d582a6
+SHA1: fa96e3bd1b02007f4dbb56fe9677129fa7b1cdaa
+SHA256: 322b67c68afd9e76dbfe0d4eb38397d9c558743d89d0dd5a423d812131747a04
+

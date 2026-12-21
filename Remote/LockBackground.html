@@ -10,7 +10,7 @@ body { margin:0; background:transparent; color:white; font-family:Helvetica,Aria
 #buttons span *{pointer-events:none}
 #buttons span.pressed,#buttons span:active{background:rgba(255,255,255,.42)}
 #panel #hmDebug{display:block;left:auto;right:12px;bottom:7px;font-size:12px;z-index:8;pointer-events:none}
-#timebar{margin-top:6px;line-height:14px}#rail{border-radius:3px;overflow:hidden}#progress{border-radius:3px}#buttons{top:77px}#panel #hmDebug{font-size:10px;bottom:5px}</style></head><body><div id="panel"><div id="cover">&#9835;</div><div id="info"><h2 id="song">Âm nhạc</h2><p id="performer">Đang tải thông tin bài hát…</p><div id="timebar"><div id="rail"><div id="progress"></div></div><span id="times"></span></div><div id="buttons"><span role="button" tabindex="0" id="previous"><svg width="28" height="28" viewBox="0 0 24 24" style="margin:0 19px;vertical-align:middle"><path fill="white" d="M4 4h3v16H4z M20 4L7 12l13 8z"/></svg></span><span role="button" tabindex="0" id="play"><svg width="30" height="30" viewBox="0 0 24 24" style="margin:0 19px;vertical-align:middle"><path id="playIcon" fill="white" d="M7 3l15 9-15 9z"/></svg></span><span role="button" tabindex="0" id="next"><svg width="28" height="28" viewBox="0 0 24 24" style="margin:0 19px;vertical-align:middle"><path fill="white" d="M17 4h3v16h-3z M4 4l13 8-13 8z"/></svg></span></div></div><div id="hmDebug">Remote 1.0.7</div></div><script src="key.js?v=107"></script><script src="config.js"></script><script>
+#timebar{margin-top:6px;line-height:14px}#rail{border-radius:3px;overflow:hidden}#progress{border-radius:3px}#buttons{top:77px}#panel #hmDebug{font-size:10px;bottom:5px}</style></head><body><div id="panel"><div id="cover">&#9835;</div><div id="info"><h2 id="song">Âm nhạc</h2><p id="performer">Đang tải thông tin bài hát…</p><div id="timebar"><div id="rail"><div id="progress"></div></div><span id="times"></span></div><div id="buttons"><span role="button" tabindex="0" id="previous"><svg width="28" height="28" viewBox="0 0 24 24" style="margin:0 19px;vertical-align:middle"><path fill="white" d="M4 4h3v16H4z M20 4L7 12l13 8z"/></svg></span><span role="button" tabindex="0" id="play"><svg width="30" height="30" viewBox="0 0 24 24" style="margin:0 19px;vertical-align:middle"><path id="playIcon" fill="white" d="M7 3l15 9-15 9z"/></svg></span><span role="button" tabindex="0" id="next"><svg width="28" height="28" viewBox="0 0 24 24" style="margin:0 19px;vertical-align:middle"><path fill="white" d="M17 4h3v16h-3z M4 4l13 8-13 8z"/></svg></span></div></div><div id="hmDebug">Remote 1.0.8</div></div><script src="key.js?v=108"></script><script src="config.js"></script><script>
 var hmLast='',hmTap='',artOn=hmOn(window.enableArtwork),artKey='',seq=0,delay;
 function hmCover(key,force){
  var same=key===artKey;
@@ -84,7 +84,7 @@ function hmMedia(){
 }
 function hmClock(n){n=Math.floor(n);return Math.floor(n/60)+':'+(n%60<10?'0':'')+n%60;}
 var timingStatus='';
-function hmStatus(s){timingStatus=s;if(!hmClear)hmEl('hmDebug').textContent=s||'Remote 1.0.7';}
+function hmStatus(s){timingStatus=s;if(!hmClear)hmEl('hmDebug').textContent=s||'Remote 1.0.8';}
 var hmSample=null,hmPollAt=0,hmTrack='',hmPending=null;
 var useBar=false,barSample=null;
 function hmBar(track){
@@ -173,7 +173,7 @@ function hmPress(id,command){
   fade=setTimeout(function(){b.className='';},340);
   function message(v){
    out.textContent=v;out.style.display='block';clearTimeout(hmClear);
-   hmClear=setTimeout(function(){hmClear=null;out.textContent=timingStatus||'Remote 1.0.7';},4000);
+   hmClear=setTimeout(function(){hmClear=null;out.textContent=timingStatus||'Remote 1.0.8';},4000);
   }
   if(!/^[0-9a-f]{32}$/.test(window.hmKey||'')){message('Thiếu khóa');return;}
   var before=seq;
@@ -210,6 +210,6 @@ function hmPress(id,command){
  },false);
  b.addEventListener('touchcancel',function(){until=Date.now()+800;},false);
 }
-hmEl('hmDebug').textContent=/^[0-9a-f]{32}$/.test(window.hmKey||'')?'Remote 1.0.7':'Thiếu khóa';
+hmEl('hmDebug').textContent=/^[0-9a-f]{32}$/.test(window.hmKey||'')?'Remote 1.0.8':'Thiếu khóa';
 hmPress('previous','prevtrack');hmPress('play','playpause');hmPress('next','nexttrack');
 </script></body></html>

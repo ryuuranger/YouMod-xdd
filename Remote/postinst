@@ -47,7 +47,6 @@ if printf '%s\n' "$job" | grep -Eq '"?PID"?[[:space:]]*=[[:space:]]*[1-9][0-9]*'
 else
  echo "Timing: NOT VERIFIED"
 fi
-exit 0
 flags=""
 for part in control timing; do
  if "$dir/$part" "$widget/key.js" --check; then
@@ -65,3 +64,4 @@ tmp=$(mktemp "$widget/.key.XXXXXX")
 printf "var hmKey='%s',hmHealth='%s';\n" "$key" "$flags" > "$tmp"
 chown mobile:mobile "$tmp"
 mv -f "$tmp" "$widget/key.js"
+exit 0

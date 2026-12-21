@@ -8,10 +8,10 @@
 #include <string.h>
 #include <dlfcn.h>
 #ifdef SIM
-static unsigned char sendCommand(int c,void *unused){printf("%d\n",c);fflush(stdout);return 1;}
+
 #else
 #include <CoreFoundation/CoreFoundation.h>
-static unsigned char (*sendCommand)(int,void *);
+
 #endif
 #include <math.h>
 static void timingReply(int fd,double elapsed,double length,double rate){
@@ -38,7 +38,7 @@ static void readTime(int fd){
  if(!getInfo){timingReply(fd,0,0,0);return;}
  static volatile int busy; if(!__sync_bool_compare_and_swap(&busy,0,1))return;
  int sock=dup(fd);if(sock<0){__sync_lock_release(&busy);return;}
- getInfo(dispatch_get_global_queue(DISPATCH_QUEUE_PRIORITY_DEFAULT,0),^(CFDictionaryRef info){
+ getInfo(dispatch_get_main_queue(),^(CFDictionaryRef info){
   double e=-1,d=0,r=0;
   if(info&&CFGetTypeID(info)==CFDictionaryGetTypeID()){
    e=numeric(info,CFSTR("kMRMediaRemoteNowPlayingInfoElapsedTime"),-1);
@@ -68,16 +68,15 @@ static void serve(int fd){
  }
  char token[33]={0},act[16]={0},nonce[32]={0},version[10]={0};
  if(sscanf(b,"GET /%32[0-9a-f]/%15[a-z]?t=%31[0-9] %9s",token,act,nonce,version)!=4||
-    strcmp(token,key)||strncmp(version,"HTTP/1.",7)||!strstr(b,"\r\nHost: 127.0.0.1:49273\r\n"))return;
+    strcmp(token,key)||strncmp(version,"HTTP/1.",7)||!strstr(b,"\r\nHost: 127.0.0.1:49274\r\n"))return;
  if(!strcmp(act,"timing")){readTime(fd);return;}
- int cmd=!strcmp(act,"nexttrack")?4:!strcmp(act,"prevtrack")?5:!strcmp(act,"playpause")?2:-1;
- if(cmd<0)return;
- static char last[32];static int ok;
- if(strcmp(last,nonce)){strcpy(last,nonce);ok=sendCommand(cmd,NULL);}
- static const char reply[]="HTTP/1.1 200 OK\r\nContent-Type: image/gif\r\nCache-Control: no-store\r\nConnection: close\r\n\r\nGIF89a\1\0\1\0\200\0\0\0\0\0\377\377\377!\371\4\1\0\0\0\0,\0\0\0\0\1\0\1\0\0\2\2D\1\0;";
- static const char fail[]="HTTP/1.1 503 Unavailable\r\nConnection: close\r\nContent-Length: 0\r\n\r\n";
- if(ok)write(fd,reply,sizeof(reply)-1);else write(fd,fail,sizeof(fail)-1);
+ }
+#ifndef SIM
+static void worker(void *arg){
+ int s=*(int *)arg;
+ for(;;){int fd=accept(s,NULL,NULL);if(fd<0)break;serve(fd);close(fd);}
 }
+#endif
 int main(int argc,char **argv){
  if(argc==2&&!strcmp(argv[1],"--key")){
   unsigned char data[16];arc4random_buf(data,sizeof(data));
@@ -92,15 +91,19 @@ int main(int argc,char **argv){
  if(getuid()!=501)return 4;
  void *lib=dlopen("/System/Library/PrivateFrameworks/MediaRemote.framework/MediaRemote",RTLD_LAZY);
  if(!lib)return 5;
- sendCommand=dlsym(lib,"MRMediaRemoteSendCommand");
- if(!sendCommand)return 6;
+
  getInfo=dlsym(lib,"MRMediaRemoteGetNowPlayingInfo");
 #endif
  signal(SIGPIPE,SIG_IGN);
- int s=socket(AF_INET,SOCK_STREAM,0),yes=1;if(s<0)return 7;
+ static int s; s=socket(AF_INET,SOCK_STREAM,0);int yes=1;if(s<0)return 7;
  setsockopt(s,SOL_SOCKET,SO_REUSEADDR,&yes,sizeof(yes));
- struct sockaddr_in a={0};a.sin_family=AF_INET;a.sin_port=htons(49273);a.sin_addr.s_addr=htonl(INADDR_LOOPBACK);
+ struct sockaddr_in a={0};a.sin_family=AF_INET;a.sin_port=htons(49274);a.sin_addr.s_addr=htonl(INADDR_LOOPBACK);
  if(bind(s,(struct sockaddr*)&a,sizeof(a))||listen(s,4))return 8;
+#ifndef SIM
+ dispatch_async_f(dispatch_get_global_queue(DISPATCH_QUEUE_PRIORITY_DEFAULT,0), &s,worker);
+ dispatch_main();
+#else
  for(;;){int fd=accept(s,NULL,NULL);if(fd<0)break;serve(fd);close(fd);}
  return 0;
+#endif
 }

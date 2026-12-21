@@ -73,15 +73,15 @@ SHA256: 322b67c68afd9e76dbfe0d4eb38397d9c558743d89d0dd5a423d812131747a04
 
 Package: com.ryuuranger.harryarttest
 Name: Harry Art Test
-Version: 1.0.2
+Version: 1.0.3
 Architecture: iphoneos-arm
 Maintainer: Harry
 Section: Widgets
 Depends: com.matchstic.xenhtml
-Description: Cover alias, touch controls (hold for original command) and verified timing only. Experimental on iOS 9.
-Filename: debs/HarryArtTest_1.0.2_iphoneos-arm.deb
-Size: 4178
-MD5sum: 6bf0e066c9b390ee0fd78ff93bfa1d35
-SHA1: cf5b11d57acd8c61c82f22d6ba6ea8a339ac6a7f
-SHA256: ed38cf9e79061a63a1c09c286ba4b7760c0bae6c620d2205d4812f50efabb643
+Description: Track-based visibility, Vietnamese loading text and automatic artwork. Playback and timing depend on the installed media provider.
+Filename: debs/HarryArtTest_1.0.3_iphoneos-arm.deb
+Size: 4454
+MD5sum: 4b0d555213607ff594a2376eb1afa993
+SHA1: c6861efe205da534f38835da4b06620226dc05e7
+SHA256: 863958fdee26ad9ab5836a298fc8653c26f92ae7919e50ba0363bea9247b1cd7
 

@@ -4,13 +4,13 @@ body { margin:0; background:transparent; color:white; font-family:Helvetica,Aria
 #panel { position:absolute; bottom:0px; left:50%; margin-left:-260px; width:520px; height:154px; border-radius:24px; background:rgba(25,35,48,.27); box-shadow:0 4px 14px rgba(0,0,0,.15); border:1px solid rgba(255,255,255,.3); }
 #cover { position:absolute; left:20px; top:20px; width:112px; height:112px; background:rgba(255,255,255,.12); border-radius:13px; text-align:center; line-height:112px; font-size:42px; }
 #info { position:absolute; left:152px; top:24px; right:20px; } h2 { font-size:22px; font-weight:700; margin:0 0 6px; overflow:hidden; white-space:nowrap; text-overflow:ellipsis; } p { margin:0; font-size:15px; opacity:.95; overflow:hidden; white-space:nowrap; text-overflow:ellipsis; } #buttons { font-size:25px; margin-top:20px; text-align:center; letter-spacing:0; }
-#cover{overflow:hidden}#cover{background-size:cover;background-position:center;background-repeat:no-repeat}#cover.has-art{color:transparent}#hmDebug{display:none;position:absolute;bottom:2px;left:4px;right:4px;font-size:10px;white-space:normal;word-break:break-all}#timebar{display:none;margin-top:8px;font-size:11px;line-height:15px;text-align:right}#progress{width:0}#buttons svg{cursor:pointer;padding:6px;margin:0 13px!important}#info{top:16px}#rail{height:3px;background:rgba(255,255,255,.3)}#progress{height:3px;background:white;width:0} .moving{display:inline-block;white-space:nowrap;-webkit-animation:hmScroll 14s linear infinite}@-webkit-keyframes hmScroll{0%,12%{-webkit-transform:translateX(0)}88%,100%{-webkit-transform:translateX(-50%)}}#buttons{position:absolute;top:72px;left:0;right:0;height:48px;margin:0!important;z-index:4;white-space:nowrap}
+#cover{overflow:hidden}#cover{background-size:cover;background-position:center;background-repeat:no-repeat}#cover.has-art{color:transparent}#timebar{display:none;margin-top:8px;font-size:11px;line-height:15px;text-align:right}#progress{width:0}#buttons svg{cursor:pointer;padding:6px;margin:0 13px!important}#info{top:16px}#rail{height:3px;background:rgba(255,255,255,.3)}#progress{height:3px;background:white;width:0} .moving{display:inline-block;white-space:nowrap;-webkit-animation:hmScroll 17s linear infinite}@-webkit-keyframes hmScroll{0%,12%{-webkit-transform:translateX(0)}88%,100%{-webkit-transform:translateX(-50%)}}#buttons{position:absolute;top:72px;left:0;right:0;height:48px;margin:0!important;z-index:4;white-space:nowrap}
 #buttons span{display:inline-block;background:transparent;color:white;width:84px;height:52px;line-height:52px;text-align:center;vertical-align:top;-webkit-appearance:none;padding:0;border:0;border-radius:14px;cursor:pointer;-webkit-user-select:none;-webkit-touch-callout:none}
 #buttons span svg{margin:0!important;padding:0!important;vertical-align:middle;pointer-events:none}
 #buttons span *{pointer-events:none}
 #buttons span.pressed,#buttons span:active{background:rgba(255,255,255,.42)}
-#panel #hmDebug{display:block;left:auto;right:12px;bottom:7px;font-size:12px;z-index:8;pointer-events:none}
-#timebar{margin-top:6px;line-height:14px}#rail{border-radius:3px;overflow:hidden}#progress{border-radius:3px}#buttons{top:77px}#panel #hmDebug{font-size:10px;bottom:5px}</style></head><body><div id="panel"><div id="cover">&#9835;</div><div id="info"><h2 id="song">Âm nhạc</h2><p id="performer">Đang tải thông tin bài hát…</p><div id="timebar"><div id="rail"><div id="progress"></div></div><span id="times"></span></div><div id="buttons"><span role="button" tabindex="0" id="previous"><svg width="28" height="28" viewBox="0 0 24 24" style="margin:0 19px;vertical-align:middle"><path fill="white" d="M4 4h3v16H4z M20 4L7 12l13 8z"/></svg></span><span role="button" tabindex="0" id="play"><svg width="30" height="30" viewBox="0 0 24 24" style="margin:0 19px;vertical-align:middle"><path id="playIcon" fill="white" d="M7 3l15 9-15 9z"/></svg></span><span role="button" tabindex="0" id="next"><svg width="28" height="28" viewBox="0 0 24 24" style="margin:0 19px;vertical-align:middle"><path fill="white" d="M17 4h3v16h-3z M4 4l13 8-13 8z"/></svg></span></div></div><div id="hmDebug">Remote 1.0.10</div></div><script src="key.js?v=110"></script><script src="config.js"></script><script>
+
+#timebar{margin-top:6px;line-height:14px}#rail{border-radius:3px;overflow:hidden}#progress{border-radius:3px}#buttons{top:77px}</style></head><body><div id="panel"><div id="cover">&#9835;</div><div id="info"><h2 id="song">Âm nhạc</h2><p id="performer">Đang tải thông tin bài hát…</p><div id="timebar"><div id="rail"><div id="progress"></div></div><span id="times"></span></div><div id="buttons"><span role="button" tabindex="0" id="previous"><svg width="28" height="28" viewBox="0 0 24 24" style="margin:0 19px;vertical-align:middle"><path fill="white" d="M4 4h3v16H4z M20 4L7 12l13 8z"/></svg></span><span role="button" tabindex="0" id="play"><svg width="30" height="30" viewBox="0 0 24 24" style="margin:0 19px;vertical-align:middle"><path id="playIcon" fill="white" d="M7 3l15 9-15 9z"/></svg></span><span role="button" tabindex="0" id="next"><svg width="28" height="28" viewBox="0 0 24 24" style="margin:0 19px;vertical-align:middle"><path fill="white" d="M17 4h3v16h-3z M4 4l13 8-13 8z"/></svg></span></div></div></div><script src="key.js?v=111"></script><script src="config.js"></script><script>
 var hmLast='',hmTap='',artOn=hmOn(window.enableArtwork),artKey='',seq=0,delay;
 function hmCover(key,force){
  var same=key===artKey;
@@ -80,8 +80,6 @@ function hmMedia(){
  try{return window.api && window.api.media;}catch(err){return null;}
 }
 function hmClock(n){n=Math.floor(n);return Math.floor(n/60)+':'+(n%60<10?'0':'')+n%60;}
-var timingStatus='';
-function hmStatus(s){timingStatus=s;if(!hmClear)hmEl('hmDebug').textContent=s||'Remote 1.0.10';}
 var hmSample=null,hmPollAt=0,hmTrack='',hmPending=null;
 var changedAt=0,hmIntent=null,hmFastUntil=0,hmIconState=null;
 function hmIcon(active){
@@ -110,12 +108,11 @@ function hmPoll(){
   if(hmPending!==node||track!==artKey)return;
   hmPending=null;
   var v=window.hmClockData,now=Date.now();
-  if(!ok||!v)hmStatus('F1');
-  else if(v[2]>0&&Math.abs(now-v[0]*1000)>12000)hmStatus('F2');
-  else if(v[2]<=0||v[1]<0||v[1]>v[2]){hmStatus('F3');hmSample=null;}
+  if(!ok||!v||(v[2]>0&&Math.abs(now-v[0]*1000)>12000)){hmTiming();return;}
+  if(v[2]<=0||v[1]<0||v[1]>v[2])hmSample=null;
   else if(v[0]*1000>=changedAt&&(!hmSample||v[0]*1000>=hmSample.t)){
    if(hmIntent&&v[0]*1000>=hmIntent.t&&(v[3]>0)===(hmIntent.r>0))hmIntent=null;
-   hmSample={d:v[2],e:v[1],r:v[3],t:v[0]*1000};hmStatus('');
+   hmSample={d:v[2],e:v[1],r:v[3],t:v[0]*1000};
   }
   hmTiming();
  }
@@ -160,7 +157,6 @@ setInterval(function(){
  else hmTiming();
 },200);
 if(!hmOn(window.enableControls))hmEl('buttons').style.display='none';
-var hmClear;
 
 var hmHost='127.0.0.1',hmCounter=0;
 function hmPress(id,command){
@@ -169,14 +165,9 @@ function hmPress(id,command){
   var now=Date.now();
   if(now-last<160||!hmOn(window.enableControls))return;
   last=now;
-  var out=hmEl('hmDebug');
   clearTimeout(fade);b.className='pressed';
   fade=setTimeout(function(){b.className='';},130);
-  function message(v){
-   out.textContent=v;clearTimeout(hmClear);
-   hmClear=setTimeout(function(){hmClear=null;out.textContent=timingStatus||'Remote 1.0.10';},1500);
-  }
-  if(!/^[0-9a-f]{32}$/.test(window.hmKey||'')){message('Thiếu khóa');return;}
+  if(!/^[0-9a-f]{32}$/.test(window.hmKey||''))return;
   var before=seq,nonce=String(now)+String(++hmCounter%1000),ticket={images:[]},done=false;
   b.pending=ticket;
   hmTapState(command,now);
@@ -185,7 +176,6 @@ function hmPress(id,command){
    done=true;b.pending=null;
    if(w)hmHost=host;
    if(w!==1&&hmIntent&&hmIntent.t===now){hmIntent=null;hmTiming();}
-   message(w===1?'Đã gửi ✓':w===2?'C2':'C1');
    if(w===1&&command!=='playpause'&&before===seq&&artOn&&artKey)hmCover(artKey,true);
   }
   function send(host,retry){
@@ -214,6 +204,5 @@ function hmPress(id,command){
  b.addEventListener('touchend',function(e){e.preventDefault();touched=Date.now();},false);
  b.addEventListener('touchcancel',function(){touched=Date.now();},false);
 }
-hmEl('hmDebug').textContent=/^[0-9a-f]{32}$/.test(window.hmKey||'')?'Remote 1.0.10':'Thiếu khóa';
 hmPress('previous','prevtrack');hmPress('play','playpause');hmPress('next','nexttrack');
 </script></body></html>

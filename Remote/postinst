@@ -1,0 +1,14 @@
+#!/bin/sh
+set -eu
+dir=/usr/libexec/harry-remote
+widget='/var/mobile/Library/LockHTML/Harry Media Remote'
+launchctl unload "$dir/remote.plist" >/dev/null 2>&1 || true
+key=$("$dir/control" --key)
+[ "${#key}" = 32 ]
+umask 077
+tmp=$(mktemp "$widget/.key.XXXXXX")
+printf "var hmKey='%s';\n" "$key" > "$tmp"
+chown mobile:mobile "$tmp"
+mv -f "$tmp" "$widget/key.js"
+launchctl load "$dir/remote.plist" || echo 'Media helper unavailable. Remove Harry Media Remote.'
+exit 0

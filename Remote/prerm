@@ -1,0 +1,4 @@
+#!/bin/sh
+launchctl unload /usr/libexec/harry-remote/remote.plist >/dev/null 2>&1 || true
+rm -f '/var/mobile/Library/LockHTML/Harry Media Remote/key.js'
+exit 0

@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<plist version="1.0"><dict>
+<key>Label</key><string>com.ryuuranger.harrymediaremote</string>
+<key>UserName</key><string>mobile</string>
+<key>RunAtLoad</key><true/>
+<key>KeepAlive</key><false/>
+<key>ProgramArguments</key><array><string>/usr/libexec/harry-remote/control</string><string>/var/mobile/Library/LockHTML/Harry Media Remote/key.js</string></array>
+</dict></plist>

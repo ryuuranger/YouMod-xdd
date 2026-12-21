@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><style>
+body { margin:0; background:transparent; color:white; font-family:Helvetica,Arial,sans-serif; text-shadow:0 1px 2px rgba(0,0,0,.85),0 2px 6px rgba(0,0,0,.6); }
+#panel { position:absolute; bottom:0px; left:50%; margin-left:-260px; width:520px; height:154px; border-radius:24px; background:rgba(25,35,48,.27); box-shadow:0 4px 14px rgba(0,0,0,.15); border:1px solid rgba(255,255,255,.3); }
+#cover { position:absolute; left:20px; top:20px; width:112px; height:112px; background:rgba(255,255,255,.12); border-radius:13px; text-align:center; line-height:112px; font-size:42px; }
+#info { position:absolute; left:152px; top:24px; right:20px; } h2 { font-size:22px; font-weight:700; margin:0 0 6px; overflow:hidden; white-space:nowrap; text-overflow:ellipsis; } p { margin:0; font-size:15px; opacity:.95; overflow:hidden; white-space:nowrap; text-overflow:ellipsis; } #buttons { font-size:25px; margin-top:20px; text-align:center; letter-spacing:0; }
+#cover{overflow:hidden}#cover{background-size:cover;background-position:center;background-repeat:no-repeat}#cover.has-art{color:transparent}#hmDebug{display:none;position:absolute;bottom:2px;left:4px;right:4px;font-size:10px;white-space:normal;word-break:break-all}#timebar{display:none;margin-top:8px;font-size:11px;line-height:15px;text-align:right}#progress{width:0}#buttons svg{cursor:pointer;padding:6px;margin:0 13px!important}#info{top:16px}#rail{height:3px;background:rgba(255,255,255,.3)}#progress{height:3px;background:white;width:0} .moving{display:inline-block;white-space:nowrap;-webkit-animation:hmScroll 14s linear infinite}@-webkit-keyframes hmScroll{0%,12%{-webkit-transform:translateX(0)}88%,100%{-webkit-transform:translateX(-50%)}}#buttons{position:absolute;top:80px;left:0;right:0;height:48px;margin:0!important;z-index:4;white-space:nowrap}
+#buttons button{display:inline-block;background:transparent;color:white;width:68px;height:48px;vertical-align:top;-webkit-appearance:none;padding:0;border:0;border-radius:14px;cursor:pointer;-webkit-user-select:none;-webkit-touch-callout:none}
+#buttons button svg{margin:0!important;padding:0!important;vertical-align:middle;pointer-events:none}
+#buttons button *{pointer-events:none}
+#buttons button.pressed,#buttons button:active{background:rgba(255,255,255,.42)}
+#panel #hmDebug{left:auto;right:12px;bottom:9px;font-size:11px;pointer-events:none}
+</style></head><body><div id="panel"><div id="cover">&#9835;</div><div id="info"><h2 id="song">Âm nhạc</h2><p id="performer">Đang tải thông tin bài hát…</p><div id="timebar"><div id="rail"><div id="progress"></div></div><span id="times"></span></div><div id="buttons"><button type="button" id="previous"><svg width="28" height="28" viewBox="0 0 24 24" style="margin:0 19px;vertical-align:middle"><path fill="white" d="M4 4h3v16H4z M20 4L7 12l13 8z"/></svg></button><button type="button" id="play"><svg width="30" height="30" viewBox="0 0 24 24" style="margin:0 19px;vertical-align:middle"><path id="playIcon" fill="white" d="M7 3l15 9-15 9z"/></svg></button><button type="button" id="next"><svg width="28" height="28" viewBox="0 0 24 24" style="margin:0 19px;vertical-align:middle"><path fill="white" d="M17 4h3v16h-3z M4 4l13 8-13 8z"/></svg></button></div></div><div id="hmDebug"></div></div><script src="key.js"></script><script src="config.js"></script><script>
+var hmLast='',hmTap='',artOn=hmOn(window.enableArtwork),artKey='',seq=0,delay;
+function hmCover(key){
+ artKey=key;
+ if(artOn && key && hmLast===key)return;
+ hmLast='';clearTimeout(delay);
+ var c=hmEl('cover'),id=++seq;
+ c.className='';c.style.backgroundImage='none';
+ c.textContent=artOn?(key?'…':'♫'):'♫';
+ if(!artOn||!key)return;
+ hmLast=key;
+ delay=setTimeout(function(){
+  var pic=new Image();
+  pic.onload=function(){
+   if(id!==seq)return;
+   c.textContent='';pic.style.cssText='display:block;width:112px;height:112px;object-fit:cover';
+   c.appendChild(pic);
+  };
+  pic.onerror=function(){if(id===seq){artOn=false;hmLast='';c.textContent='×';}};
+  pic.src='cover.png?v='+Date.now()+'-'+id;
+ },650);
+}
+hmEl('cover').onclick=function(){artOn=!artOn;hmCover(artKey);};
+hmEl('cover').style.cursor='pointer';
+function hmEl(id){return document.getElementById(id);}
+function hmOn(v){return v===true||v===1||v==='true'||v==='1';}
+function hmText(n,v){
+ if(n.getAttribute('data-hm')===v)return;
+ n.setAttribute('data-hm',v);n.textContent=v;
+ if(typeof enableScrolling!=='undefined'&&hmOn(enableScrolling)&&n.scrollWidth>n.clientWidth){
+  var s=document.createElement('span');s.className='moving';s.textContent=v+'\u00a0\u00a0\u00a0\u00a0'+v+'\u00a0\u00a0\u00a0\u00a0';n.textContent='';n.appendChild(s);
+ }
+}
+function hmSeconds(v){if(v===undefined||v===null||v==='')return null;var p=String(v).split(':'),s=0,i;for(i=0;i<p.length;i++){if(!/^\d+(\.\d+)?$/.test(p[i]))return null;s=s*60+Number(p[i]);}return isFinite(s)?s:null;}
+var hideTimer,receivedMusic=false;
+function hmClean(x){
+ var v=String(x||'').trim();
+ return /^(?:null|undefined|\(null\)|<null>)$/i.test(v)?'':v;
+}
+function hmVisibility(t){
+ var panel=hmEl('panel');
+ if(t||!hmOn(window.autoHide)){
+  clearTimeout(hideTimer);hideTimer=null;panel.style.display='block';
+ }else if(!hideTimer){
+  hideTimer=setTimeout(function(){
+   hideTimer=null;
+   if(hmOn(window.autoHide)&&!hmClean(window.title))panel.style.display='none';
+  },1800);
+ }
+}
+function mainUpdate(type) {
+ if(type&&type!=='music')return;
+ receivedMusic=true;
+ var t=hmClean(window.title),a=hmClean(window.artist);
+ var active=hmOn(window.isplaying);
+ hmVisibility(t);
+ hmText(hmEl('song'),t||'Âm nhạc');hmText(hmEl('performer'),t?a:'Chưa có bài hát');
+ hmCover(t ? t+'|'+a : '');
+ if(typeof enableControls!=='undefined'&&hmOn(enableControls)){
+  
+  hmEl('playIcon').setAttribute('d',active?'M5 4h5v16H5z M14 4h5v16h-5z':'M7 3l15 9-15 9z');
+ }
+ hmTiming();
+
+}
+function hmMedia(){
+ try{return window.api && window.api.media;}catch(err){return null;}
+}
+function hmClock(n){n=Math.floor(n);return Math.floor(n/60)+':'+(n%60<10?'0':'')+n%60;}
+function hmTiming(){
+ var visible=hmOn(window.enableProgress)&&!!artKey;
+ hmEl('timebar').style.display=visible?'block':'none';
+ hmEl('buttons').style.marginTop=visible?'0px':'20px';
+ if(!visible)return;
+ var d=hmSeconds(window.currentDuration),e=hmSeconds(window.currentElapsedTime);
+ try{
+  var m=hmMedia(),np=m&&m.nowPlaying;
+  if(np&&np.length>0&&np.title===window.title){
+   d=hmSeconds(np.length);e=hmSeconds(np.elapsed);
+  }
+ }catch(err){}
+ var valid=d>0&&e!==null&&e>=0&&e<=d;
+ if(!valid){hmEl('timebar').style.display='none';return;}
+ hmEl('progress').style.width=(valid?100*e/d:0)+'%';
+ hmEl('times').textContent=(valid?hmClock(e):'--:--')+' / '+(d>0?hmClock(d):'--:--');
+}
+setTimeout(function(){if(!receivedMusic)mainUpdate('music');},2400);
+setInterval(function(){
+ var t=hmClean(window.title),a=hmClean(window.artist);
+ if((t?t+'|'+a:'')!==artKey && (receivedMusic||t))mainUpdate('music');
+ else hmTiming();
+},1000);
+if(!hmOn(window.enableControls))hmEl('buttons').style.display='none';
+var hmClear;
+
+function hmPress(id,command){
+ var b=hmEl(id),start=0,until=0,x,y,cancel=false,fade;
+ function fire(legacy){
+  if(!hmOn(window.enableControls))return;
+  var out=hmEl('hmDebug');
+  clearTimeout(fade);clearTimeout(hmClear);
+  b.className='pressed';
+  fade=setTimeout(function(){b.className='';},340);
+  function message(v){
+   out.textContent=v;out.style.display='block';clearTimeout(hmClear);
+   hmClear=setTimeout(function(){out.style.display='none';},2300);
+  }
+  if(!/^[0-9a-f]{32}$/.test(window.hmKey||'')){message('Thiếu khóa');return;}
+  var img=new Image(),finished=false;
+  b.pending=img;
+  function finish(ok){
+   if(finished||b.pending!==img)return;
+   finished=true;b.pending=null;
+   message(ok?'✓':'Lỗi kết nối');
+  }
+  img.onload=function(){finish(true);};img.onerror=function(){finish(false);};
+  message('…');
+  setTimeout(function(){finish(false);},2500);
+  img.src='http://127.0.0.1:49273/'+window.hmKey+'/'+command+'?t='+Date.now();
+ }
+ b.addEventListener('touchstart',function(e){
+  e.preventDefault();cancel=e.touches.length!==1;until=Date.now()+900;
+  if(cancel)return;
+  start=Date.now();x=e.touches[0].clientX;y=e.touches[0].clientY;b.className='pressed';
+ },false);
+ b.addEventListener('touchmove',function(e){
+  if(!e.touches.length||Math.abs(e.touches[0].clientX-x)>14||Math.abs(e.touches[0].clientY-y)>14){cancel=true;b.className='';}
+ },false);
+ b.addEventListener('touchcancel',function(){cancel=true;b.className='';},false);
+ b.addEventListener('touchend',function(e){
+  e.preventDefault();until=Date.now()+850;
+  if(!cancel&&start)fire(Date.now()-start>=650);
+  start=0;
+ },false);
+ b.onclick=function(e){if(e)e.preventDefault();if(Date.now()>=until)fire(false);};
+}
+hmPress('previous','prevtrack');hmPress('play','playpause');hmPress('next','nexttrack');
+</script></body></html>

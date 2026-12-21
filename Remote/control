@@ -1,0 +1,8 @@
+Package: com.ryuuranger.harrymediaremote
+Name: Harry Media Remote
+Version: 1.0.0
+Architecture: iphoneos-arm
+Maintainer: Harry
+Section: Widgets
+Depends: com.matchstic.xenhtml, firmware (>= 9.0), firmware (<< 10.0)
+Description: Experimental iOS 9 ARMv7 lockscreen widget. Local music helper runs as mobile until reboot or package removal. Reinstall after reboot. No SpringBoard injection.

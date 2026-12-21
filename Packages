@@ -87,15 +87,15 @@ SHA256: 863958fdee26ad9ab5836a298fc8653c26f92ae7919e50ba0363bea9247b1cd7
 
 Package: com.ryuuranger.harrymediaremote
 Name: Harry Media Remote
-Version: 1.0.13
+Version: 1.0.14
 Architecture: iphoneos-arm
 Maintainer: Harry
 Section: Widgets
 Depends: com.matchstic.xenhtml, firmware (>= 9.0), firmware (<< 10.0)
 Description: iOS 9 ARMv7 lockscreen music widget with playback controls and scrolling titles. Local music helper runs as mobile until reboot or package removal. Reinstall after reboot. No SpringBoard injection.
-Filename: debs/HarryMediaRemote_1.0.13_iphoneos-arm.deb
-Size: 16782
-MD5sum: d7a210d8588125b4aea69a6bf49bbe45
-SHA1: 5e8e79496566d015f319333ad68f3d861b1c38bc
-SHA256: 10d6cb9f8d0e7070a65843a114de2864adcf6bd2dacdbe930d26f99304b2ecbd
+Filename: debs/HarryMediaRemote_1.0.14_iphoneos-arm.deb
+Size: 17796
+MD5sum: 7449ed89c7e6d943ca6f9965b7d467db
+SHA1: 5a0ad4a310a5c5de6553b8d835973748046611a9
+SHA256: 0bf482045d98e4b0b6523b47da3a5217750940ac5fa1d8b541354bf940e8bab8
 

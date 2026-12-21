@@ -71,3 +71,17 @@ MD5sum: 82d9e905659752bf5126aedfa7d582a6
 SHA1: fa96e3bd1b02007f4dbb56fe9677129fa7b1cdaa
 SHA256: 322b67c68afd9e76dbfe0d4eb38397d9c558743d89d0dd5a423d812131747a04
 
+Package: com.ryuuranger.harryarttest
+Name: Harry Art Test
+Version: 1.0.0
+Architecture: iphoneos-arm
+Maintainer: Harry
+Section: Widgets
+Depends: com.matchstic.xenhtml
+Description: Tap the music note to test local cover art for this widget session. Requires a working music provider. Experimental on iOS 9.
+Filename: debs/HarryArtTest_1.0.0_iphoneos-arm.deb
+Size: 3488
+MD5sum: d221067289c805683793116641ae3cb8
+SHA1: 52b3e467b88b800851e624f73b17b0c83cd7894c
+SHA256: f70c09b2cd4c6ec8d6b106be77899569531dc293235f1d5f72d3c28995033aa6
+
